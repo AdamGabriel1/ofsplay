@@ -16,7 +16,7 @@ const { test } = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
-const { servidor, executarCodigo, LIMITE_SAIDA_BYTES } = require("./servidor.js");
+const { servidor, executarCodigo, caminhoSeguro, LIMITE_SAIDA_BYTES } = require("./servidor.js");
 
 const MOCK = path.join(__dirname, "tests", "mock-ofs.js");
 
@@ -237,6 +237,14 @@ test("servidor: caminho com .. é recusado", async (t) => {
   assert.ok([400, 404].includes(resp.status));
   const texto = await resp.text();
   assert.ok(!texto.includes("acharOfs"), "não pode vazar código do servidor");
+});
+
+test("caminhoSeguro: '..' codificado para o irmão 'public2' é recusado", () => {
+  const base = path.join(__dirname, "public");
+  assert.strictEqual(caminhoSeguro(base, "/..%2Fpublic2/x.html"), null);
+  // o parser de URL normaliza "/../" literal, então o resultado fica dentro da base
+  assert.ok(caminhoSeguro(base, "/../public2/x.html").startsWith(base + path.sep));
+  assert.strictEqual(caminhoSeguro(base, "/index.html"), path.join(base, "index.html"));
 });
 
 test("servidor: /api/executar sem ofs devolve erro claro (500)", async (t) => {

@@ -209,7 +209,8 @@ function caminhoSeguro(base, url) {
   }
   if (relativo.includes("..") || relativo.includes("\0")) return null;
   const alvo = path.normalize(path.join(base, relativo));
-  if (!alvo.startsWith(base)) return null;
+  // separador final: sem ele, base "public" aceitaria o irmão "public2"
+  if (alvo !== base && !alvo.startsWith(base + path.sep)) return null;
   return alvo;
 }
 
@@ -316,4 +317,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { servidor, executarCodigo, acharOfs, LIMITE_TEMPO_MS, LIMITE_SAIDA_BYTES, LIMITE_CORPO_BYTES };
+module.exports = { servidor, executarCodigo, acharOfs, caminhoSeguro, LIMITE_TEMPO_MS, LIMITE_SAIDA_BYTES, LIMITE_CORPO_BYTES };
