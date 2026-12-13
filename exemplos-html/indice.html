@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplos de OFS (modo somente-HTML) — Ofsplay</title>
+<style>
+:root{--fundo:#10141b;--painel:#171d26;--borda:#2a3444;--texto:#e8ecf3;
+--suave:#a8b3c4;--reservada:#82c4ff;--tipo:#7ce0b3;--string:#ffb86c;
+--numero:#d2a8ff;--comentario:#8b95a7;--anexo:#6ee7ff;--acento:#1d4ed8;
+--acento-foco:#60a5fa;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+a{color:var(--acento-foco)}
+.topo{background:var(--painel);border-bottom:1px solid var(--borda)}
+.topo-conteudo,.corpo{max-width:980px;margin:0 auto;padding:1rem 1.25rem}
+h1{margin:0;font-size:1.5rem}.desc{color:var(--suave);margin:.3rem 0 0}
+nav{margin-top:.6rem;font-size:.95rem}
+pre{margin:0;background:var(--painel);border:1px solid var(--borda);border-radius:8px;
+padding:1rem;overflow:auto;font:.9rem/1.5 var(--mono);tab-size:4}
+.r-reservada{color:var(--reservada);font-weight:600}.r-tipo{color:var(--tipo)}
+.r-string{color:var(--string)}.r-numero{color:var(--numero)}
+.r-comentario{color:var(--comentario);font-style:italic}.r-anexo{color:var(--anexo)}
+.rodape{color:var(--suave);font-size:.85rem}
+a:focus-visible{outline:3px solid var(--acento-foco);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-conteudo">
+    <h1>Exemplos de OFS</h1>
+    <p class="desc">Modo somente-HTML: cada página mostra o código de um exemplo,
+    realçado, sem precisar de servidor. Para executar os programas, use o
+    <a href="../public/index.html">playground</a>.</p>
+  </div>
+</header>
+<main class="corpo">
+  <ul>
+<li><a href="attach_file_demo.html">Attach File demo</a> — anexa uma biblioteca local com #attach</li>
+<li><a href="baremetal_minimal.html">Baremetal Minimal</a> — programa mínimo para o perfil bare-metal</li>
+<li><a href="bedrock_gateway.html">Bedrock Gateway</a> — monta pacotes de rede no estilo Bedrock</li>
+<li><a href="calculator.html">Calculator</a> — funções de calculadora com tipos anotados</li>
+<li><a href="collections.html">Collections</a> — listas e iteração com cycle … in</li>
+<li><a href="extern_func.html">Extern Func</a> — declarações de funções externas do runtime</li>
+<li><a href="factorial.html">Factorial</a> — fatorial recursivo com vein</li>
+<li><a href="fizzbuzz.html">Fizzbuzz</a> — o clássico FizzBuzz de 1 a 20</li>
+<li><a href="hello.html">Hello</a> — o primeiro programa de todo mundo</li>
+<li><a href="hybrid_fault_console.html">Hybrid Fault Console</a> — captura de erros com rift e bedrock</li>
+<li><a href="magma_cast_demo.html">Magma Cast demo</a> — carrega um mod em OFS durante a execução</li>
+<li><a href="math_ops.html">Math Ops</a> — potência, raiz e teste de primalidade</li>
+<li><a href="monolith_advanced.html">Monolith Advanced</a> — estrutura avançada com métodos (monolith)</li>
+<li><a href="packages_demo.html">Packages demo</a> — usa pacotes instalados (cores no terminal)</li>
+<li><a href="pointers.html">Pointers</a> — ponteiros com fracture e shard</li>
+<li><a href="recursion.html">Recursion</a> — Fibonacci recursivo</li>
+<li><a href="refract_demo.html">Refract demo</a> — base para edição ao vivo (Fault Refract)</li>
+<li><a href="saudacao.html">Saudacao</a> — lê texto digitado com etch</li>
+<li><a href="showcase.html">Showcase</a> — tour geral pela linguagem</li>
+<li><a href="small_ints.html">Small Ints</a> — inteiros de largura fixa (u8, i16…)</li>
+<li><a href="string_ops.html">String Ops</a> — operações com strings</li>
+<li><a href="structs.html">Structs</a> — estruturas de dados com monolith</li>
+<li><a href="test_webserver_simple.html">Test Webserver Simple</a> — servidor web mínimo</li>
+<li><a href="type_cast.html">Type Cast</a> — conversões de tipo</li>
+<li><a href="variables.html">Variables</a> — variáveis e tipos básicos</li>
+<li><a href="webserver_demo.html">Webserver demo</a> — servidor web com rotas</li>
+<li><a href="while_loop.html">While Loop</a> — laço while clássico</li>
+  </ul>
+</main>
+<footer class="corpo rodape">
+  <p>Ofsplay é um produto independente; OFS é a linguagem que estes exemplos usam.</p>
+</footer>
+</body>
+</html>

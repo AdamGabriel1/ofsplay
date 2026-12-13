@@ -1,0 +1,11 @@
+core main() {
+    forge x: stone = 10;
+    echo(x);
+
+    fracture {
+        shard p: *stone = &x;
+        *p = 42;
+    }
+
+    echo(x);
+}

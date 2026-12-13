@@ -1,0 +1,13 @@
+attach {io};
+
+core main() {
+    // Declaração das variáveis vazias
+    forge saudacao: obsidian = "";
+    forge nome: obsidian = "";
+
+    saudacao = etch("Digite a saudacao (ex: Hello World): ");
+    nome = etch("Digite seu nome: ");
+
+    // Exibe o resultado final
+    echo(saudacao + ", " + nome + "!");
+}

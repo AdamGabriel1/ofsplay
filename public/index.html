@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ofsplay: playground da linguagem OFS — escreva, execute e veja a saída no navegador.">
+  <title>Ofsplay — playground da linguagem OFS</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <h1>Ofsplay</h1>
+      <p class="subtitulo">Playground da linguagem OFS: escreva, execute e veja a saída no navegador.</p>
+      <nav aria-label="Links do site">
+        <a href="exemplos-html/indice.html">Ver exemplos sem servidor</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="grade">
+    <section class="painel" aria-labelledby="titulo-editor">
+      <h2 id="titulo-editor" class="visually-hidden">Editor</h2>
+      <div class="barra">
+        <label class="rotulo-exemplo" for="exemplo">Exemplo pronto:</label>
+        <select id="exemplo" aria-label="Escolher um exemplo pronto de código OFS">
+          <option value="">— escolha um exemplo —</option>
+        </select>
+        <button id="executar" type="button" aria-keyshortcuts="Control+Enter">
+          Executar <span class="atalho">(Ctrl+Enter)</span>
+        </button>
+      </div>
+
+      <div class="editor-wrap">
+        <pre id="linhas" class="linhas" aria-hidden="true">1</pre>
+        <div class="codigo-wrap">
+          <pre id="realce" aria-hidden="true"><code id="realce-codigo"></code></pre>
+          <textarea id="codigo" spellcheck="false" wrap="off"
+            aria-label="Editor de código OFS. Use Control+Enter para executar."
+            rows="20" placeholder="escreva OFS aqui ou escolha um exemplo…"></textarea>
+        </div>
+      </div>
+      <p class="dica-editor">O editor usa tabulação de 4 espaços, como o formatador oficial.</p>
+    </section>
+
+    <section class="painel" aria-labelledby="titulo-saida">
+      <div class="barra-saida">
+        <h2 id="titulo-saida">Saída</h2>
+        <p id="estado" class="estado" role="status" aria-live="polite">pronto</p>
+      </div>
+      <pre id="saida" class="saida" tabindex="0" aria-label="Saída do programa"></pre>
+      <h3 id="titulo-erros" class="titulo-erros" hidden>Erros do compilador</h3>
+      <pre id="erros" class="erros" tabindex="0" aria-label="Mensagens de erro do compilador" hidden></pre>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p>
+      Ofsplay é um produto independente que usa o compilador <span lang="en">ofs</span>
+      instalado por você; <strong>OFS</strong> e <strong>Obsidian Fault Script</strong>
+      são marcas do autor do projeto upstream. Nada sai da sua máquina a não ser o
+      código que você manda para este servidor local.
+    </p>
+  </footer>
+
+  <script src="realce.js"></script>
+  <script src="dados-exemplos.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

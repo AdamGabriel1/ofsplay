@@ -1,0 +1,33 @@
+Ofsplay — playground da linguagem OFS (Obsidian Fault Script)
+Copyright 2026 — projeto Ofsplay. Licença Apache-2.0 (texto em LICENSE).
+
+Este produto usa o nome "Ofsplay". "OFS" e "Obsidian Fault Script" são
+marcas do autor do projeto upstream (Samwns/Obsidian-Fault-Script; ver
+o aviso de marcas TRADEMARK.md do repositório upstream, release
+v3.0.13). O Ofsplay é um produto independente que EDITA código na
+linguagem OFS e chama as ferramentas do compilador que o usuário tem
+instaladas; não é parte do projeto upstream e não usa essas marcas
+como produto.
+
+Conteúdo de terceiros incluído neste repositório:
+
+1. pasta exemplos/ — 27 programas .ofs de console (mais a biblioteca
+   attach_local_lib.ofs, anexada por attach_file_demo.ofs) copiados
+   sem alteração dos exemplos de referência do upstream v3.0.13
+   (https://github.com/Samwns/Obsidian-Fault-Script), sob Apache
+   License 2.0. A cópia dos exemplos segue a mesma prática da IDE
+   Lapida (a biblioteca anexada não tem main e não roda sozinha; está
+   aqui como arquivo de apoio do exemplo que a anexa). Texto da
+   licença: LICENSE (o texto é o mesmo do upstream).
+
+2. A lista de palavras reservadas e os nomes de tipo do realce
+   (public/realce.js) seguem a referência da linguagem do upstream
+   v3.0.13 (docs/LANGUAGE_REFERENCE.md do upstream,
+   incluída sob Apache-2.0) — a mesma lista usada pelo realce da IDE
+   Lapida. Nenhum arquivo da documentação foi copiado.
+
+3. Nenhum código da biblioteca padrão (stdlib) do OFS foi copiado.
+
+O Ofsplay não envia dados do usuário para serviços externos: o backend
+roda na própria máquina, chama o binário ofs instalado pelo usuário e
+não faz chamadas de rede — nem em produção, nem nos testes.

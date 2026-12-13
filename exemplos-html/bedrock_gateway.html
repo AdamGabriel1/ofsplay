@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bedrock Gateway — exemplo de OFS (Ofsplay)</title>
+<style>
+:root{--fundo:#10141b;--painel:#171d26;--borda:#2a3444;--texto:#e8ecf3;
+--suave:#a8b3c4;--reservada:#82c4ff;--tipo:#7ce0b3;--string:#ffb86c;
+--numero:#d2a8ff;--comentario:#8b95a7;--anexo:#6ee7ff;--acento:#1d4ed8;
+--acento-foco:#60a5fa;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+a{color:var(--acento-foco)}
+.topo{background:var(--painel);border-bottom:1px solid var(--borda)}
+.topo-conteudo,.corpo{max-width:980px;margin:0 auto;padding:1rem 1.25rem}
+h1{margin:0;font-size:1.5rem}.desc{color:var(--suave);margin:.3rem 0 0}
+nav{margin-top:.6rem;font-size:.95rem}
+pre{margin:0;background:var(--painel);border:1px solid var(--borda);border-radius:8px;
+padding:1rem;overflow:auto;font:.9rem/1.5 var(--mono);tab-size:4}
+.r-reservada{color:var(--reservada);font-weight:600}.r-tipo{color:var(--tipo)}
+.r-string{color:var(--string)}.r-numero{color:var(--numero)}
+.r-comentario{color:var(--comentario);font-style:italic}.r-anexo{color:var(--anexo)}
+.rodape{color:var(--suave);font-size:.85rem}
+a:focus-visible{outline:3px solid var(--acento-foco);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-conteudo">
+    <h1>Bedrock Gateway</h1>
+    <p class="desc">monta pacotes de rede no estilo Bedrock</p>
+    <nav aria-label="Navegação dos exemplos">
+      <a href="indice.html">Índice de exemplos</a> ·
+      <a href="../public/index.html?exemplo=bedrock_gateway">Abrir no playground</a> ·
+      <a href="../public/index.html">Playground</a>
+    </nav>
+  </div>
+</header>
+<main class="corpo">
+  <h2 class="visually-hidden" style="position:absolute;left:-9999px">Código</h2>
+  <pre><code><span class="r-anexo">#attach</span> {<span class="r-reservada">bedrock</span>}
+
+<span class="r-reservada">extern</span> <span class="r-reservada">vein</span> ofs_stone_to_obsidian(v: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">obsidian</span>
+
+<span class="r-reservada">vein</span> line(title: <span class="r-reservada">obsidian</span>) -&gt; <span class="r-reservada">void</span> {
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;&quot;</span>);
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;=== &quot;</span> + title + <span class="r-string">&quot; ===&quot;</span>);
+}
+
+<span class="r-reservada">vein</span> apply_request(cost: <span class="r-reservada">stone</span>, budget: *<span class="r-reservada">stone</span>, accepted: *<span class="r-reservada">stone</span>, rejected: *<span class="r-reservada">stone</span>, processed: *<span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">void</span> {
+    <span class="r-reservada">if</span> (bedrock_cell_read(budget) &gt;= cost) {
+        bedrock_cell_sub(budget, cost);
+        bedrock_cell_add(accepted, <span class="r-numero">1</span>);
+        bedrock_cell_add(processed, cost);
+        <span class="r-reservada">echo</span>(<span class="r-string">&quot;accepted cost=&quot;</span> + ofs_stone_to_obsidian(cost));
+    } <span class="r-reservada">else</span> {
+        bedrock_cell_add(rejected, <span class="r-numero">1</span>);
+        <span class="r-reservada">echo</span>(<span class="r-string">&quot;rejected cost=&quot;</span> + ofs_stone_to_obsidian(cost));
+    }
+}
+
+<span class="r-reservada">vein</span> emergency_credit(budget: *<span class="r-reservada">stone</span>, credit: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">void</span> {
+    <span class="r-reservada">fracture</span> {
+        *budget = *budget + credit;
+    }
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;emergency credit=&quot;</span> + ofs_stone_to_obsidian(credit));
+}
+
+<span class="r-reservada">vein</span> print_report(budget: *<span class="r-reservada">stone</span>, accepted: *<span class="r-reservada">stone</span>, rejected: *<span class="r-reservada">stone</span>, processed: *<span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">void</span> {
+    line(<span class="r-string">&quot;gateway report&quot;</span>);
+    <span class="r-reservada">echo</span>(bedrock_snapshot(<span class="r-string">&quot;budget&quot;</span>, budget, <span class="r-string">&quot;accepted&quot;</span>, accepted, <span class="r-string">&quot;rejected&quot;</span>, rejected));
+    <span class="r-reservada">echo</span>(bedrock_pair(<span class="r-string">&quot;processed&quot;</span>, bedrock_cell_read(processed)));
+}
+
+<span class="r-reservada">core</span> main() {
+    line(<span class="r-string">&quot;boot&quot;</span>);
+
+    <span class="r-reservada">forge</span> budget = bedrock_cell_new(<span class="r-numero">120</span>);
+    <span class="r-reservada">forge</span> accepted = bedrock_cell_new(<span class="r-numero">0</span>);
+    <span class="r-reservada">forge</span> rejected = bedrock_cell_new(<span class="r-numero">0</span>);
+    <span class="r-reservada">forge</span> processed = bedrock_cell_new(<span class="r-numero">0</span>);
+
+    <span class="r-reservada">forge</span> incoming = [<span class="r-numero">15</span>, <span class="r-numero">25</span>, <span class="r-numero">40</span>, <span class="r-numero">60</span>, <span class="r-numero">10</span>, <span class="r-numero">30</span>];
+
+    line(<span class="r-string">&quot;normal traffic&quot;</span>);
+    <span class="r-reservada">cycle</span> (cost <span class="r-reservada">in</span> incoming) {
+        apply_request(cost, budget, accepted, rejected, processed);
+    }
+
+    line(<span class="r-string">&quot;manual low-level intervention&quot;</span>);
+    emergency_credit(budget, <span class="r-numero">35</span>);
+    apply_request(<span class="r-numero">20</span>, budget, accepted, rejected, processed);
+    apply_request(<span class="r-numero">50</span>, budget, accepted, rejected, processed);
+
+    print_report(budget, accepted, rejected, processed);
+
+    bedrock_cell_drop(budget);
+    bedrock_cell_drop(accepted);
+    bedrock_cell_drop(rejected);
+    bedrock_cell_drop(processed);
+}</code></pre>
+  
+</main>
+<footer class="corpo rodape">
+  <p>Página estática do Ofsplay: mostra o código sem precisar de servidor.
+  Para executar, use o playground (precisa do backend).</p>
+</footer>
+</body>
+</html>

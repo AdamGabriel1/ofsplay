@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculator — exemplo de OFS (Ofsplay)</title>
+<style>
+:root{--fundo:#10141b;--painel:#171d26;--borda:#2a3444;--texto:#e8ecf3;
+--suave:#a8b3c4;--reservada:#82c4ff;--tipo:#7ce0b3;--string:#ffb86c;
+--numero:#d2a8ff;--comentario:#8b95a7;--anexo:#6ee7ff;--acento:#1d4ed8;
+--acento-foco:#60a5fa;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+a{color:var(--acento-foco)}
+.topo{background:var(--painel);border-bottom:1px solid var(--borda)}
+.topo-conteudo,.corpo{max-width:980px;margin:0 auto;padding:1rem 1.25rem}
+h1{margin:0;font-size:1.5rem}.desc{color:var(--suave);margin:.3rem 0 0}
+nav{margin-top:.6rem;font-size:.95rem}
+pre{margin:0;background:var(--painel);border:1px solid var(--borda);border-radius:8px;
+padding:1rem;overflow:auto;font:.9rem/1.5 var(--mono);tab-size:4}
+.r-reservada{color:var(--reservada);font-weight:600}.r-tipo{color:var(--tipo)}
+.r-string{color:var(--string)}.r-numero{color:var(--numero)}
+.r-comentario{color:var(--comentario);font-style:italic}.r-anexo{color:var(--anexo)}
+.rodape{color:var(--suave);font-size:.85rem}
+a:focus-visible{outline:3px solid var(--acento-foco);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-conteudo">
+    <h1>Calculator</h1>
+    <p class="desc">funções de calculadora com tipos anotados</p>
+    <nav aria-label="Navegação dos exemplos">
+      <a href="indice.html">Índice de exemplos</a> ·
+      <a href="../public/index.html?exemplo=calculator">Abrir no playground</a> ·
+      <a href="../public/index.html">Playground</a>
+    </nav>
+  </div>
+</header>
+<main class="corpo">
+  <h2 class="visually-hidden" style="position:absolute;left:-9999px">Código</h2>
+  <pre><code><span class="r-comentario">// OFS Example: Calculator functions</span>
+<span class="r-comentario">// Demonstrates: multiple vein functions, type annotations, arithmetic</span>
+
+<span class="r-reservada">vein</span> add(a: <span class="r-reservada">stone</span>, b: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">stone</span> {
+    <span class="r-reservada">return</span> a + b;
+}
+
+<span class="r-reservada">vein</span> subtract(a: <span class="r-reservada">stone</span>, b: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">stone</span> {
+    <span class="r-reservada">return</span> a - b;
+}
+
+<span class="r-reservada">vein</span> multiply(a: <span class="r-reservada">stone</span>, b: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">stone</span> {
+    <span class="r-reservada">return</span> a * b;
+}
+
+<span class="r-reservada">vein</span> divide(a: <span class="r-reservada">crystal</span>, b: <span class="r-reservada">crystal</span>) -&gt; <span class="r-reservada">crystal</span> {
+    <span class="r-reservada">return</span> a / b;
+}
+
+<span class="r-reservada">core</span> main() {
+    <span class="r-reservada">forge</span> x: <span class="r-reservada">stone</span> = <span class="r-numero">15</span>;
+    <span class="r-reservada">forge</span> y: <span class="r-reservada">stone</span> = <span class="r-numero">7</span>;
+
+    <span class="r-reservada">echo</span>(add(x, y));        <span class="r-comentario">// 22</span>
+    <span class="r-reservada">echo</span>(subtract(x, y));   <span class="r-comentario">// 8</span>
+    <span class="r-reservada">echo</span>(multiply(x, y));   <span class="r-comentario">// 105</span>
+
+    <span class="r-reservada">forge</span> a: <span class="r-reservada">crystal</span> = <span class="r-numero">22.0</span>;
+    <span class="r-reservada">forge</span> b: <span class="r-reservada">crystal</span> = <span class="r-numero">7.0</span>;
+    <span class="r-reservada">echo</span>(divide(a, b));     <span class="r-comentario">// 3.14286</span>
+}
+</code></pre>
+  
+</main>
+<footer class="corpo rodape">
+  <p>Página estática do Ofsplay: mostra o código sem precisar de servidor.
+  Para executar, use o playground (precisa do backend).</p>
+</footer>
+</body>
+</html>

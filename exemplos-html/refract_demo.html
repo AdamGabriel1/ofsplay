@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refract demo — exemplo de OFS (Ofsplay)</title>
+<style>
+:root{--fundo:#10141b;--painel:#171d26;--borda:#2a3444;--texto:#e8ecf3;
+--suave:#a8b3c4;--reservada:#82c4ff;--tipo:#7ce0b3;--string:#ffb86c;
+--numero:#d2a8ff;--comentario:#8b95a7;--anexo:#6ee7ff;--acento:#1d4ed8;
+--acento-foco:#60a5fa;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+a{color:var(--acento-foco)}
+.topo{background:var(--painel);border-bottom:1px solid var(--borda)}
+.topo-conteudo,.corpo{max-width:980px;margin:0 auto;padding:1rem 1.25rem}
+h1{margin:0;font-size:1.5rem}.desc{color:var(--suave);margin:.3rem 0 0}
+nav{margin-top:.6rem;font-size:.95rem}
+pre{margin:0;background:var(--painel);border:1px solid var(--borda);border-radius:8px;
+padding:1rem;overflow:auto;font:.9rem/1.5 var(--mono);tab-size:4}
+.r-reservada{color:var(--reservada);font-weight:600}.r-tipo{color:var(--tipo)}
+.r-string{color:var(--string)}.r-numero{color:var(--numero)}
+.r-comentario{color:var(--comentario);font-style:italic}.r-anexo{color:var(--anexo)}
+.rodape{color:var(--suave);font-size:.85rem}
+a:focus-visible{outline:3px solid var(--acento-foco);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-conteudo">
+    <h1>Refract demo</h1>
+    <p class="desc">base para edição ao vivo (Fault Refract)</p>
+    <nav aria-label="Navegação dos exemplos">
+      <a href="indice.html">Índice de exemplos</a> ·
+      <a href="../public/index.html?exemplo=refract_demo">Abrir no playground</a> ·
+      <a href="../public/index.html">Playground</a>
+    </nav>
+  </div>
+</header>
+<main class="corpo">
+  <h2 class="visually-hidden" style="position:absolute;left:-9999px">Código</h2>
+  <pre><code><span class="r-comentario">// Fault Refract: edicao ao vivo, sem reiniciar e sem perder o estado.</span>
+<span class="r-comentario">//</span>
+<span class="r-comentario">//   ofs refract ofs/examples/refract_demo.ofs</span>
+<span class="r-comentario">//</span>
+<span class="r-comentario">// Com o programa rodando, abra este arquivo no editor, mude `desenhar` ou</span>
+<span class="r-comentario">// `atualizar` (o texto, a conta, a barra) e salve. Na proxima chamada a vein</span>
+<span class="r-comentario">// nova entra no lugar da antiga, e o estado (`passos`, `energia`) continua</span>
+<span class="r-comentario">// de onde estava. Experimente tambem:</span>
+<span class="r-comentario">//   - um erro de sintaxe: a versao em execucao continua, e o erro aparece</span>
+<span class="r-comentario">//     no stderr;</span>
+<span class="r-comentario">//   - um parametro novo em `atualizar` (mudando a chamada em `main`): a troca</span>
+<span class="r-comentario">//     e recusada, porque `main` esta em execucao e chama a versao antiga;</span>
+<span class="r-comentario">//   - uma vein nova chamada por `desenhar`, ou um global novo (comeca com o</span>
+<span class="r-comentario">//     valor inicial; os globais que ja existiam mantem o valor).</span>
+<span class="r-comentario">//</span>
+<span class="r-comentario">// Sem `ofs refract` (ofs run / ofs build), o laco da so algumas voltas.</span>
+
+claim <span class="r-reservada">rift</span>
+
+<span class="r-reservada">extern</span> <span class="r-reservada">vein</span> usleep(us: <span class="r-tipo">u32</span>) -&gt; <span class="r-tipo">i32</span>
+<span class="r-reservada">extern</span> <span class="r-reservada">vein</span> getenv(name: <span class="r-reservada">obsidian</span>) -&gt; <span class="r-reservada">obsidian</span>
+
+<span class="r-reservada">forge</span> passos: <span class="r-reservada">stone</span> = <span class="r-numero">0</span>;
+<span class="r-reservada">forge</span> energia: <span class="r-reservada">stone</span> = <span class="r-numero">10</span>;
+
+<span class="r-comentario">// regra do estado: edite e salve</span>
+<span class="r-reservada">vein</span> atualizar(e: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">stone</span> {
+    <span class="r-reservada">forge</span> novo = e + <span class="r-numero">3</span>;
+    <span class="r-reservada">if</span> (novo &gt; <span class="r-numero">40</span>) { novo = <span class="r-numero">10</span>; }
+    <span class="r-reservada">return</span> novo;
+}
+
+<span class="r-reservada">vein</span> barra(n: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">obsidian</span> {
+    <span class="r-reservada">forge</span> s = <span class="r-string">&quot;&quot;</span>;
+    <span class="r-reservada">forge</span> i = <span class="r-numero">0</span>;
+    <span class="r-reservada">while</span> (i &lt; n) {
+        s = s + <span class="r-string">&quot;#&quot;</span>;
+        i++;
+    }
+    <span class="r-reservada">return</span> s;
+}
+
+<span class="r-comentario">// saida de cada volta: edite e salve</span>
+<span class="r-reservada">vein</span> desenhar(p: <span class="r-reservada">stone</span>, e: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">void</span> {
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;passo &quot;</span> + ofs_stone_to_obsidian(p) + <span class="r-string">&quot;  energia &quot;</span> + ofs_stone_to_obsidian(e) + <span class="r-string">&quot;  &quot;</span> + barra(e / <span class="r-numero">2</span>));
+}
+
+<span class="r-reservada">core</span> main() {
+    <span class="r-reservada">forge</span> voltas = <span class="r-numero">4</span>;
+    <span class="r-reservada">forge</span> modo: <span class="r-reservada">obsidian</span> = getenv(<span class="r-string">&quot;OFS_REFRACT&quot;</span>);
+    <span class="r-reservada">if</span> (modo != <span class="r-reservada">null</span> &amp;&amp; ofs_str_eq(modo, <span class="r-string">&quot;1&quot;</span>)) { voltas = <span class="r-numero">100000</span>; }
+    <span class="r-reservada">while</span> (passos &lt; voltas) {
+        passos = passos + <span class="r-numero">1</span>;
+        energia = atualizar(energia);
+        desenhar(passos, energia);
+        <span class="r-reservada">if</span> (voltas &gt; <span class="r-numero">4</span>) { usleep(<span class="r-numero">500000</span>); }
+    }
+}
+</code></pre>
+  
+</main>
+<footer class="corpo rodape">
+  <p>Página estática do Ofsplay: mostra o código sem precisar de servidor.
+  Para executar, use o playground (precisa do backend).</p>
+</footer>
+</body>
+</html>

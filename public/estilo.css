@@ -1,0 +1,282 @@
+/*
+ * Ofsplay — folha de estilo.
+ * Paleta escura com contraste verificado em WCAG 2.1 nível AA
+ * (texto normal ≥ 4,5:1) — ver README, seção Acessibilidade.
+ */
+
+:root {
+  --fundo: #10141b;
+  --painel: #171d26;
+  --painel-2: #1c2430;
+  --borda: #2a3444;
+  --texto: #e8ecf3;          /* ≈ 15:1 sobre --fundo */
+  --texto-suave: #a8b3c4;    /* ≈ 8:1  sobre --fundo */
+  --reservada: #82c4ff;      /* ≈ 9:1  */
+  --tipo: #7ce0b3;           /* ≈ 11:1 */
+  --string: #ffb86c;         /* ≈ 10:1 */
+  --numero: #d2a8ff;         /* ≈ 10:1 */
+  --comentario: #8b95a7;     /* ≈ 5,6:1 */
+  --anexo: #6ee7ff;          /* ≈ 12:1 */
+  --erro: #ff9d9d;           /* ≈ 9:1  */
+  --ok: #7ce0b3;
+  --aviso: #ffcc66;          /* ≈ 11:1 */
+  --acento: #1d4ed8;         /* texto branco ≈ 6,7:1 */
+  --acento-foco: #60a5fa;    /* anel de foco ≈ 7:1 */
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas,
+          "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+               "Liberation Sans", sans-serif;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------------- topo */
+
+.topo {
+  background: var(--painel);
+  border-bottom: 1px solid var(--borda);
+}
+
+.topo-conteudo {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem;
+}
+
+.topo h1 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: 0.02em;
+}
+
+.subtitulo {
+  margin: 0.25rem 0 0.6rem;
+  color: var(--texto-suave);
+}
+
+.topo a {
+  color: var(--acento-foco);
+}
+
+/* ------------------------------------------------------------- grade */
+
+.grade {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .grade { grid-template-columns: 1fr; }
+  .topo-conteudo, .grade { padding-left: 0.9rem; padding-right: 0.9rem; }
+}
+
+.painel {
+  background: var(--painel);
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 1rem;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------- barra */
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 0.8rem;
+}
+
+.rotulo-exemplo { color: var(--texto-suave); }
+
+select {
+  flex: 1 1 14rem;
+  min-width: 0;
+  background: var(--painel-2);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 0.5rem 0.6rem;
+  font-size: 1rem;
+}
+
+button {
+  background: var(--acento);
+  color: #fff;
+  border: 1px solid color-mix(in srgb, var(--acento) 80%, #000);
+  border-radius: 6px;
+  padding: 0.55rem 1rem;
+  font-size: 1rem;
+  min-height: 44px; /* alvo de toque confortável no celular */
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(1.15); }
+
+button:active { transform: translateY(1px); }
+
+/* foco visível em tudo que recebe teclado */
+a:focus-visible, button:focus-visible, select:focus-visible,
+textarea:focus-visible, pre:focus-visible {
+  outline: 3px solid var(--acento-foco);
+  outline-offset: 2px;
+}
+
+.atalho { color: #dbe7ff; font-size: 0.85em; opacity: 0.9; }
+
+/* ------------------------------------------------------------ editor */
+
+.editor-wrap {
+  display: flex;
+  gap: 0.5rem;
+  background: var(--painel-2);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 0.6rem;
+  overflow: hidden;
+}
+
+.linhas {
+  margin: 0;
+  padding: 0;
+  color: var(--texto-suave);
+  font: 0.95rem/1.5 var(--mono);
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  white-space: pre;
+  min-width: 2ch;
+}
+
+.codigo-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+#realce, #codigo {
+  margin: 0;
+  font: 0.95rem/1.5 var(--mono);
+  white-space: pre;
+  overflow: auto;
+  tab-size: 4;
+}
+
+/* o <pre> colorido e a <textarea> transparente precisam ocupar exatamente
+   o mesmo espaço: mesmas métricas, mesma rolagem */
+#realce {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--texto);
+}
+
+#codigo {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 26rem; /* ~ 34 linhas; no celular conta com a rolagem própria */
+  background: transparent;
+  color: transparent;
+  caret-color: var(--texto);
+  border: 0;
+  resize: vertical;
+}
+
+#realce code { font: inherit; }
+
+@media (max-width: 860px) {
+  #codigo { height: 18rem; }
+}
+
+.dica-editor {
+  margin: 0.5rem 0 0;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+/* classes de realce (contrastes na paleta acima) */
+.r-reservada  { color: var(--reservada); font-weight: 600; }
+.r-tipo       { color: var(--tipo); }
+.r-string     { color: var(--string); }
+.r-numero     { color: var(--numero); }
+.r-comentario { color: var(--comentario); font-style: italic; }
+.r-anexo      { color: var(--anexo); }
+
+/* ------------------------------------------------------------- saída */
+
+.barra-saida {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.barra-saida h2 { margin: 0; font-size: 1.1rem; }
+
+.estado { margin: 0; color: var(--texto-suave); font-size: 0.9rem; }
+
+.estado.ok    { color: var(--ok); }
+.estado.erro  { color: var(--erro); }
+.estado.aviso { color: var(--aviso); }
+
+.saida, .erros {
+  margin: 0.6rem 0 0;
+  background: var(--painel-2);
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  padding: 0.75rem;
+  min-height: 3rem;
+  max-height: 24rem;
+  overflow: auto;
+  font: 0.9rem/1.5 var(--mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.erros { color: var(--erro); }
+
+.titulo-erros { margin: 0.9rem 0 0; font-size: 1rem; }
+
+/* ------------------------------------------------------------ rodapé */
+
+.rodape {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.25rem 1.5rem;
+  color: var(--texto-suave);
+  font-size: 0.85rem;
+}
+
+.rodape strong { color: var(--texto); }
+
+/* ---------------------------------------------- utilitário a11y */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

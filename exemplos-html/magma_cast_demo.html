@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magma Cast demo — exemplo de OFS (Ofsplay)</title>
+<style>
+:root{--fundo:#10141b;--painel:#171d26;--borda:#2a3444;--texto:#e8ecf3;
+--suave:#a8b3c4;--reservada:#82c4ff;--tipo:#7ce0b3;--string:#ffb86c;
+--numero:#d2a8ff;--comentario:#8b95a7;--anexo:#6ee7ff;--acento:#1d4ed8;
+--acento-foco:#60a5fa;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+a{color:var(--acento-foco)}
+.topo{background:var(--painel);border-bottom:1px solid var(--borda)}
+.topo-conteudo,.corpo{max-width:980px;margin:0 auto;padding:1rem 1.25rem}
+h1{margin:0;font-size:1.5rem}.desc{color:var(--suave);margin:.3rem 0 0}
+nav{margin-top:.6rem;font-size:.95rem}
+pre{margin:0;background:var(--painel);border:1px solid var(--borda);border-radius:8px;
+padding:1rem;overflow:auto;font:.9rem/1.5 var(--mono);tab-size:4}
+.r-reservada{color:var(--reservada);font-weight:600}.r-tipo{color:var(--tipo)}
+.r-string{color:var(--string)}.r-numero{color:var(--numero)}
+.r-comentario{color:var(--comentario);font-style:italic}.r-anexo{color:var(--anexo)}
+.rodape{color:var(--suave);font-size:.85rem}
+a:focus-visible{outline:3px solid var(--acento-foco);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-conteudo">
+    <h1>Magma Cast demo</h1>
+    <p class="desc">carrega um mod em OFS durante a execução</p>
+    <nav aria-label="Navegação dos exemplos">
+      <a href="indice.html">Índice de exemplos</a> ·
+      <a href="../public/index.html?exemplo=magma_cast_demo">Abrir no playground</a> ·
+      <a href="../public/index.html">Playground</a>
+    </nav>
+  </div>
+</header>
+<main class="corpo">
+  <h2 class="visually-hidden" style="position:absolute;left:-9999px">Código</h2>
+  <pre><code><span class="r-comentario">// magma.cast (Ideia 5): o programa compila e carrega um mod escrito em OFS</span>
+<span class="r-comentario">// enquanto roda, chama as veins dele e carrega de novo a versao editada.</span>
+<span class="r-comentario">//</span>
+<span class="r-comentario">//   ofs run ofs/examples/magma_cast_demo.ofs       (na raiz do repositorio)</span>
+<span class="r-comentario">//   ofs build ofs/examples/magma_cast_demo.ofs -o demo &amp;&amp; ./demo</span>
+<span class="r-comentario">//</span>
+<span class="r-comentario">// O mod (magma_mods/forja.ofs) vira um .so no cache (~/.cache/ofs/magma) e</span>
+<span class="r-comentario">// usa o runtime deste programa. Precisa do ofscc e do clang na maquina.</span>
+<span class="r-reservada">attach</span> {magma}
+<span class="r-reservada">attach</span> {fs}
+claim magma
+
+<span class="r-reservada">vein</span> agua(peca: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">stone</span> { <span class="r-reservada">return</span> peca - <span class="r-numero">3</span>; }
+
+<span class="r-comentario">// `s` com a primeira ocorrencia de `de` trocada por `para`</span>
+<span class="r-reservada">vein</span> trocar(s: <span class="r-reservada">obsidian</span>, de: <span class="r-reservada">obsidian</span>, para: <span class="r-reservada">obsidian</span>) -&gt; <span class="r-reservada">obsidian</span> {
+    <span class="r-reservada">forge</span> n = ofs_str_len(s);
+    <span class="r-reservada">forge</span> k = ofs_str_len(de);
+    <span class="r-reservada">forge</span> i = <span class="r-numero">0</span>;
+    <span class="r-reservada">while</span> (i + k &lt;= n) {
+        <span class="r-reservada">if</span> (ofs_str_eq(ofs_str_substr(s, i, k), de)) {
+            <span class="r-reservada">return</span> ofs_str_substr(s, <span class="r-numero">0</span>, i) + para + ofs_str_substr(s, i + k, n - i - k);
+        }
+        i++;
+    }
+    <span class="r-reservada">return</span> s;
+}
+
+<span class="r-reservada">vein</span> primeira_linha(s: <span class="r-reservada">obsidian</span>) -&gt; <span class="r-reservada">obsidian</span> {
+    <span class="r-reservada">forge</span> i = <span class="r-numero">0</span>;
+    <span class="r-reservada">while</span> (i &lt; ofs_str_len(s)) {
+        <span class="r-reservada">if</span> (ofs_str_char_at(s, i) == <span class="r-numero">10</span>) { <span class="r-reservada">return</span> ofs_str_substr(s, <span class="r-numero">0</span>, i); }
+        i++;
+    }
+    <span class="r-reservada">return</span> s;
+}
+
+<span class="r-reservada">vein</span> achar_mod() -&gt; <span class="r-reservada">obsidian</span> {
+    <span class="r-reservada">forge</span> lugares: <span class="r-tipo">Array</span>&lt;<span class="r-reservada">obsidian</span>&gt; = [<span class="r-string">&quot;magma_mods/forja.ofs&quot;</span>, <span class="r-string">&quot;ofs/examples/magma_mods/forja.ofs&quot;</span>, <span class="r-string">&quot;examples/magma_mods/forja.ofs&quot;</span>];
+    <span class="r-reservada">forge</span> i = <span class="r-numero">0</span>;
+    <span class="r-reservada">while</span> (i &lt; ofs_array_len(lugares)) {
+        <span class="r-reservada">forge</span> p: <span class="r-reservada">obsidian</span> = ofs_array_get(lugares, i);
+        <span class="r-reservada">if</span> (fs.exists(p)) { <span class="r-reservada">return</span> p; }
+        i++;
+    }
+    <span class="r-reservada">return</span> <span class="r-string">&quot;&quot;</span>;
+}
+
+<span class="r-reservada">core</span> main() {
+    <span class="r-reservada">forge</span> caminho = achar_mod();
+    <span class="r-reservada">if</span> (ofs_str_len(caminho) == <span class="r-numero">0</span>) {
+        <span class="r-reservada">echo</span>(<span class="r-string">&quot;rode na raiz do repositorio ou em ofs/examples (o mod e magma_mods/forja.ofs)&quot;</span>);
+        <span class="r-reservada">return</span>;
+    }
+    <span class="r-comentario">// 1. carrega o mod do arquivo</span>
+    <span class="r-reservada">forge</span> m = magma.cast(caminho);
+    <span class="r-reservada">if</span> (!magma.cooled(m)) {
+        <span class="r-reservada">echo</span>(primeira_linha(magma.crack(m)));
+        <span class="r-reservada">return</span>;
+    }
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;o mod entrega:&quot;</span>);
+    <span class="r-reservada">echo</span>(magma.veins(m));
+    <span class="r-reservada">forge</span> nome: <span class="r-reservada">vein</span>() -&gt; <span class="r-reservada">obsidian</span> = magma.vent(m, <span class="r-string">&quot;nome&quot;</span>);
+    <span class="r-reservada">forge</span> forjar: <span class="r-reservada">vein</span>(<span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">stone</span> = magma.vent(m, <span class="r-string">&quot;forjar&quot;</span>);
+    <span class="r-reservada">forge</span> temperar: <span class="r-reservada">vein</span>(<span class="r-reservada">vein</span>(<span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">stone</span>, <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">stone</span> = magma.vent(m, <span class="r-string">&quot;temperar&quot;</span>);
+    <span class="r-reservada">echo</span>(nome() + <span class="r-string">&quot;: &quot;</span> + forjar(<span class="r-numero">10</span>) + <span class="r-string">&quot;, &quot;</span> + forjar(<span class="r-numero">10</span>) + <span class="r-string">&quot;, tempera &quot;</span> + temperar(agua, <span class="r-numero">20</span>));
+
+    <span class="r-comentario">// 2. o mod foi editado (num app real: o arquivo mudou e o programa chama</span>
+    <span class="r-comentario">//    magma.cast de novo). A versao nova e outro .so; a antiga continua</span>
+    <span class="r-comentario">//    valida para quem guardou os valores de vein dela.</span>
+    <span class="r-reservada">forge</span> fonte = fs.read(caminho);
+    <span class="r-reservada">forge</span> editado = trocar(trocar(fonte, <span class="r-string">&quot;forja v1&quot;</span>, <span class="r-string">&quot;forja v2&quot;</span>), <span class="r-string">&quot;metal * 2&quot;</span>, <span class="r-string">&quot;metal * 3&quot;</span>);
+    <span class="r-reservada">forge</span> m2 = magma.cast(editado);
+    <span class="r-reservada">forge</span> nome2: <span class="r-reservada">vein</span>() -&gt; <span class="r-reservada">obsidian</span> = magma.vent(m2, <span class="r-string">&quot;nome&quot;</span>);
+    <span class="r-reservada">forge</span> forjar2: <span class="r-reservada">vein</span>(<span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">stone</span> = magma.vent(m2, <span class="r-string">&quot;forjar&quot;</span>);
+    <span class="r-reservada">echo</span>(nome2() + <span class="r-string">&quot;: &quot;</span> + forjar2(<span class="r-numero">10</span>));
+    <span class="r-reservada">echo</span>(nome() + <span class="r-string">&quot; (ainda carregada): &quot;</span> + forjar(<span class="r-numero">10</span>));
+
+    <span class="r-comentario">// 3. uma edicao quebrada nao derruba o programa: o erro volta como valor</span>
+    <span class="r-reservada">forge</span> m3 = magma.cast(trocar(fonte, <span class="r-string">&quot;return metal * 2&quot;</span>, <span class="r-string">&quot;return metal *&quot;</span>));
+    <span class="r-reservada">if</span> (!magma.cooled(m3)) { <span class="r-reservada">echo</span>(<span class="r-string">&quot;edicao recusada: &quot;</span> + primeira_linha(magma.crack(m3))); }
+
+    <span class="r-comentario">// 4. pedir a vein com a assinatura errada da null e o motivo</span>
+    <span class="r-reservada">forge</span> errada: <span class="r-reservada">vein</span>(<span class="r-reservada">obsidian</span>) -&gt; <span class="r-reservada">stone</span> = magma.vent(m2, <span class="r-string">&quot;forjar&quot;</span>);
+    <span class="r-reservada">if</span> (errada == <span class="r-reservada">null</span>) { <span class="r-reservada">echo</span>(magma.crack(m2)); }
+    magma.release(m);
+}
+</code></pre>
+  
+</main>
+<footer class="corpo rodape">
+  <p>Página estática do Ofsplay: mostra o código sem precisar de servidor.
+  Para executar, use o playground (precisa do backend).</p>
+</footer>
+</body>
+</html>

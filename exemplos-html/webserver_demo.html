@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Webserver demo — exemplo de OFS (Ofsplay)</title>
+<style>
+:root{--fundo:#10141b;--painel:#171d26;--borda:#2a3444;--texto:#e8ecf3;
+--suave:#a8b3c4;--reservada:#82c4ff;--tipo:#7ce0b3;--string:#ffb86c;
+--numero:#d2a8ff;--comentario:#8b95a7;--anexo:#6ee7ff;--acento:#1d4ed8;
+--acento-foco:#60a5fa;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+a{color:var(--acento-foco)}
+.topo{background:var(--painel);border-bottom:1px solid var(--borda)}
+.topo-conteudo,.corpo{max-width:980px;margin:0 auto;padding:1rem 1.25rem}
+h1{margin:0;font-size:1.5rem}.desc{color:var(--suave);margin:.3rem 0 0}
+nav{margin-top:.6rem;font-size:.95rem}
+pre{margin:0;background:var(--painel);border:1px solid var(--borda);border-radius:8px;
+padding:1rem;overflow:auto;font:.9rem/1.5 var(--mono);tab-size:4}
+.r-reservada{color:var(--reservada);font-weight:600}.r-tipo{color:var(--tipo)}
+.r-string{color:var(--string)}.r-numero{color:var(--numero)}
+.r-comentario{color:var(--comentario);font-style:italic}.r-anexo{color:var(--anexo)}
+.rodape{color:var(--suave);font-size:.85rem}
+a:focus-visible{outline:3px solid var(--acento-foco);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-conteudo">
+    <h1>Webserver demo</h1>
+    <p class="desc">servidor web com rotas</p>
+    <nav aria-label="Navegação dos exemplos">
+      <a href="indice.html">Índice de exemplos</a> ·
+      <a href="../public/index.html?exemplo=webserver_demo">Abrir no playground</a> ·
+      <a href="../public/index.html">Playground</a>
+    </nav>
+  </div>
+</header>
+<main class="corpo">
+  <h2 class="visually-hidden" style="position:absolute;left:-9999px">Código</h2>
+  <pre><code><span class="r-comentario">// Example: Simple HTTP Server Utilities (webserver library showcase)</span>
+<span class="r-comentario">// This demonstrates what's available before socket support is added</span>
+
+<span class="r-reservada">attach</span> {F:../stdlib/webserver.ofs}
+
+<span class="r-reservada">core</span> main() {
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;=== OFS Webserver Library Demo ===\n&quot;</span>);
+    
+    <span class="r-comentario">// Test 1: HTTP Response Building</span>
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;Test 1: Building HTTP Responses&quot;</span>);
+    <span class="r-reservada">forge</span> ok_response = http_response(<span class="r-numero">200</span>, MIME_JSON, <span class="r-string">&quot;{\&quot;status\&quot;:\&quot;ok\&quot;}&quot;</span>);
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;Response length: &quot;</span> + ofs_stone_to_obsidian(ofs_str_len(ok_response)));
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;&quot;</span>);
+    
+    <span class="r-comentario">// Test 2: JSON Building</span>
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;Test 2: Building JSON Objects&quot;</span>);
+    <span class="r-reservada">forge</span> json = <span class="r-string">&quot;{&quot;</span> + json_string(<span class="r-string">&quot;name&quot;</span>, <span class="r-string">&quot;Alice&quot;</span>) + <span class="r-string">&quot;,&quot;</span> + json_number(<span class="r-string">&quot;age&quot;</span>, <span class="r-numero">30</span>) + <span class="r-string">&quot;}&quot;</span>;
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;JSON: &quot;</span> + json);
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;&quot;</span>);
+    
+    <span class="r-comentario">// Test 3: Status Code Mapping</span>
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;Test 3: HTTP Status Messages&quot;</span>);
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;200 -&gt; &quot;</span> + status_text(<span class="r-numero">200</span>));
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;404 -&gt; &quot;</span> + status_text(<span class="r-numero">404</span>));
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;500 -&gt; &quot;</span> + status_text(<span class="r-numero">500</span>));
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;&quot;</span>);
+    
+    <span class="r-comentario">// Test 4: MIME Types</span>
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;Test 4: MIME Type Detection&quot;</span>);
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;style.css -&gt; &quot;</span> + get_mime_type(<span class="r-string">&quot;style.css&quot;</span>));
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;data.json -&gt; &quot;</span> + get_mime_type(<span class="r-string">&quot;data.json&quot;</span>));
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;page.html -&gt; &quot;</span> + get_mime_type(<span class="r-string">&quot;page.html&quot;</span>));
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;&quot;</span>);
+    
+    <span class="r-comentario">// Test 5: Error Response</span>
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;Test 5: Error Response Building&quot;</span>);
+    <span class="r-reservada">forge</span> error_json = http_response(<span class="r-numero">404</span>, MIME_JSON, json_string(<span class="r-string">&quot;error&quot;</span>, <span class="r-string">&quot;Resource not found&quot;</span>));
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;Error response length: &quot;</span> + ofs_stone_to_obsidian(ofs_str_len(error_json)));
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;&quot;</span>);
+    
+    <span class="r-comentario">// Test 6: HTML Generation</span>
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;Test 6: HTML Page Generation&quot;</span>);
+    <span class="r-reservada">forge</span> html = html_page(<span class="r-string">&quot;Welcome&quot;</span>, <span class="r-string">&quot;&lt;h1&gt;Hello World&lt;/h1&gt;&lt;p&gt;This is a test page&lt;/p&gt;&quot;</span>);
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;HTML page length: &quot;</span> + ofs_stone_to_obsidian(ofs_str_len(html)));
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;&quot;</span>);
+    
+    <span class="r-comentario">// Test 7: Logging</span>
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;Test 7: Server Logging&quot;</span>);
+    log_request(<span class="r-string">&quot;GET&quot;</span>, <span class="r-string">&quot;/api/users&quot;</span>, <span class="r-numero">200</span>);
+    log_request(<span class="r-string">&quot;POST&quot;</span>, <span class="r-string">&quot;/api/users&quot;</span>, <span class="r-numero">201</span>);
+    log_request(<span class="r-string">&quot;GET&quot;</span>, <span class="r-string">&quot;/api/notfound&quot;</span>, <span class="r-numero">404</span>);
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;[INFO] Server initialized on port 8080&quot;</span>);
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;[ERROR] Connection timeout on client socket&quot;</span>);
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;&quot;</span>);
+    
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;=== All Tests Completed ===&quot;</span>);
+}
+</code></pre>
+  
+</main>
+<footer class="corpo rodape">
+  <p>Página estática do Ofsplay: mostra o código sem precisar de servidor.
+  Para executar, use o playground (precisa do backend).</p>
+</footer>
+</body>
+</html>

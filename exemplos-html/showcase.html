@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showcase — exemplo de OFS (Ofsplay)</title>
+<style>
+:root{--fundo:#10141b;--painel:#171d26;--borda:#2a3444;--texto:#e8ecf3;
+--suave:#a8b3c4;--reservada:#82c4ff;--tipo:#7ce0b3;--string:#ffb86c;
+--numero:#d2a8ff;--comentario:#8b95a7;--anexo:#6ee7ff;--acento:#1d4ed8;
+--acento-foco:#60a5fa;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);
+font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+a{color:var(--acento-foco)}
+.topo{background:var(--painel);border-bottom:1px solid var(--borda)}
+.topo-conteudo,.corpo{max-width:980px;margin:0 auto;padding:1rem 1.25rem}
+h1{margin:0;font-size:1.5rem}.desc{color:var(--suave);margin:.3rem 0 0}
+nav{margin-top:.6rem;font-size:.95rem}
+pre{margin:0;background:var(--painel);border:1px solid var(--borda);border-radius:8px;
+padding:1rem;overflow:auto;font:.9rem/1.5 var(--mono);tab-size:4}
+.r-reservada{color:var(--reservada);font-weight:600}.r-tipo{color:var(--tipo)}
+.r-string{color:var(--string)}.r-numero{color:var(--numero)}
+.r-comentario{color:var(--comentario);font-style:italic}.r-anexo{color:var(--anexo)}
+.rodape{color:var(--suave);font-size:.85rem}
+a:focus-visible{outline:3px solid var(--acento-foco);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-conteudo">
+    <h1>Showcase</h1>
+    <p class="desc">tour geral pela linguagem</p>
+    <nav aria-label="Navegação dos exemplos">
+      <a href="indice.html">Índice de exemplos</a> ·
+      <a href="../public/index.html?exemplo=showcase">Abrir no playground</a> ·
+      <a href="../public/index.html">Playground</a>
+    </nav>
+  </div>
+</header>
+<main class="corpo">
+  <h2 class="visually-hidden" style="position:absolute;left:-9999px">Código</h2>
+  <pre><code><span class="r-comentario">// Comprehensive OFS showcase focused on features that currently work end-to-end.</span>
+
+claim <span class="r-reservada">abyss</span>
+
+<span class="r-reservada">attach</span> {terminal-colors}
+
+<span class="r-reservada">extern</span> <span class="r-reservada">vein</span> ofs_pow(base: <span class="r-reservada">crystal</span>, exp: <span class="r-reservada">crystal</span>) -&gt; <span class="r-reservada">crystal</span>
+<span class="r-reservada">extern</span> <span class="r-reservada">vein</span> ofs_sqrt(val: <span class="r-reservada">crystal</span>) -&gt; <span class="r-reservada">crystal</span>
+<span class="r-reservada">extern</span> <span class="r-reservada">vein</span> ofs_str_len(s: <span class="r-reservada">obsidian</span>) -&gt; <span class="r-reservada">stone</span>
+<span class="r-reservada">extern</span> <span class="r-reservada">vein</span> ofs_stone_to_obsidian(v: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">obsidian</span>
+
+<span class="r-reservada">monolith</span> Hero {
+    name: <span class="r-reservada">obsidian</span>
+    hp: <span class="r-reservada">stone</span>
+    speed: <span class="r-reservada">crystal</span>
+}
+
+<span class="r-reservada">vein</span> separator(title: <span class="r-reservada">obsidian</span>) -&gt; <span class="r-reservada">void</span> {
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;&quot;</span>);
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;=== &quot;</span> + title + <span class="r-string">&quot; ===&quot;</span>);
+}
+
+<span class="r-reservada">vein</span> add(a: <span class="r-reservada">stone</span>, b: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">stone</span> {
+    <span class="r-reservada">return</span> a + b;
+}
+
+<span class="r-reservada">vein</span> accelerate(value: <span class="r-reservada">crystal</span>, factor: <span class="r-reservada">crystal</span>) -&gt; <span class="r-reservada">crystal</span> {
+    <span class="r-reservada">return</span> value * factor;
+}
+
+<span class="r-reservada">core</span> main() {
+    separator(<span class="r-string">&quot;Obsid Block + 3-part command&quot;</span>);
+
+    <span class="r-comentario">// C-style cycle has 3 parts: init; condition; step</span>
+    <span class="r-reservada">cycle</span> (<span class="r-reservada">forge</span> cmd_i: <span class="r-reservada">stone</span> = <span class="r-numero">0</span>; cmd_i &lt; <span class="r-numero">3</span>; cmd_i++) {
+        <span class="r-reservada">echo</span>(cmd_i);
+    }
+
+    <span class="r-reservada">if</span> (<span class="r-numero">1</span> == <span class="r-numero">1</span>) {
+        <span class="r-reservada">echo</span>(<span class="r-string">&quot;block closed with obsid&quot;</span>);
+    }
+
+    separator(<span class="r-string">&quot;Typed And Inferred Commands&quot;</span>);
+
+    <span class="r-comentario">// Explicitly typed (tipada)</span>
+    <span class="r-reservada">forge</span> typed_count: <span class="r-reservada">stone</span> = <span class="r-numero">5</span>;
+    <span class="r-reservada">forge</span> typed_price: <span class="r-reservada">crystal</span> = <span class="r-numero">9.5</span>;
+    <span class="r-reservada">forge</span> typed_name: <span class="r-reservada">obsidian</span> = <span class="r-string">&quot;typed&quot;</span>;
+    <span class="r-reservada">echo</span>(typed_count);
+    <span class="r-reservada">echo</span>(typed_price);
+    <span class="r-reservada">echo</span>(typed_name);
+
+    <span class="r-comentario">// Inferred (nao tipada)</span>
+    <span class="r-reservada">forge</span> inferred_count = <span class="r-numero">12</span>;
+    <span class="r-reservada">forge</span> inferred_ratio = <span class="r-numero">2.75</span>;
+    <span class="r-reservada">forge</span> inferred_name = <span class="r-string">&quot;inferred&quot;</span>;
+    <span class="r-reservada">echo</span>(inferred_count);
+    <span class="r-reservada">echo</span>(inferred_ratio);
+    <span class="r-reservada">echo</span>(inferred_name);
+
+    separator(<span class="r-string">&quot;Numbers&quot;</span>);
+
+    <span class="r-reservada">const</span> bonus: <span class="r-reservada">stone</span> = <span class="r-numero">7</span>;
+    <span class="r-reservada">forge</span> total: <span class="r-reservada">stone</span> = add(<span class="r-numero">10</span>, <span class="r-numero">20</span>);
+    total += bonus;
+    <span class="r-reservada">echo</span>(total);
+
+    <span class="r-reservada">forge</span> ratio: <span class="r-reservada">crystal</span> = total <span class="r-reservada">as</span> <span class="r-reservada">crystal</span>;
+    ratio = ratio / <span class="r-numero">3.0</span>;
+    <span class="r-reservada">echo</span>(ratio);
+
+    separator(<span class="r-string">&quot;Arrays And Loops&quot;</span>);
+
+    <span class="r-reservada">forge</span> values = [<span class="r-numero">2</span>, <span class="r-numero">4</span>, <span class="r-numero">6</span>, <span class="r-numero">8</span>, <span class="r-numero">10</span>];
+    <span class="r-reservada">forge</span> sum: <span class="r-reservada">stone</span> = <span class="r-numero">0</span>;
+
+    <span class="r-reservada">cycle</span> (value <span class="r-reservada">in</span> values) {
+        sum += value;
+    }
+    <span class="r-reservada">echo</span>(sum);
+
+    <span class="r-reservada">cycle</span> (<span class="r-reservada">forge</span> i = <span class="r-numero">0</span>; i &lt; <span class="r-numero">5</span>; i++) {
+        <span class="r-reservada">echo</span>(values[i]);
+    }
+
+    <span class="r-reservada">forge</span> countdown: <span class="r-reservada">stone</span> = <span class="r-numero">3</span>;
+    <span class="r-reservada">while</span> (countdown &gt; <span class="r-numero">0</span>) {
+        <span class="r-reservada">echo</span>(countdown);
+        countdown -= <span class="r-numero">1</span>;
+    }
+
+    separator(<span class="r-string">&quot;Strings&quot;</span>);
+
+    <span class="r-reservada">forge</span> report: <span class="r-reservada">obsidian</span> = <span class="r-string">&quot;sum=&quot;</span> + ofs_stone_to_obsidian(sum);
+    <span class="r-reservada">echo</span>(report);
+    <span class="r-reservada">echo</span>(ofs_str_len(report));
+
+    separator(<span class="r-string">&quot;Terminal Colors&quot;</span>);
+    echo_red(<span class="r-string">&quot;foreground red&quot;</span>);
+    echo_on_blue(<span class="r-string">&quot;highlighted string with blue background&quot;</span>);
+    color_bg_echo(ansi_yellow(), ansi_bg_purple(), <span class="r-string">&quot;yellow on purple&quot;</span>);
+
+    separator(<span class="r-string">&quot;Pointers&quot;</span>);
+
+    <span class="r-reservada">forge</span> x: <span class="r-reservada">stone</span> = <span class="r-numero">10</span>;
+    <span class="r-reservada">fracture</span> {
+        <span class="r-reservada">shard</span> p: *<span class="r-reservada">stone</span> = &amp;x;
+        *p = *p + <span class="r-numero">32</span>;
+    }
+    <span class="r-reservada">echo</span>(x);
+
+    separator(<span class="r-string">&quot;Memory Modes&quot;</span>);
+
+    <span class="r-comentario">// fracture: safe pointer usage</span>
+    <span class="r-reservada">fracture</span> {
+        <span class="r-reservada">shard</span> safe_ptr: *<span class="r-reservada">stone</span> = &amp;x;
+        *safe_ptr = *safe_ptr + <span class="r-numero">1</span>;
+    }
+
+    <span class="r-comentario">// abyss: unsafe/unrestricted memory operations</span>
+    <span class="r-reservada">abyss</span> {
+        <span class="r-reservada">shard</span> raw_ptr: *<span class="r-reservada">stone</span> = &amp;x;
+        *raw_ptr = *raw_ptr + <span class="r-numero">1</span>;
+    }
+
+    <span class="r-comentario">// tectonic prefixes preserve the corresponding low-level block.</span>
+    <span class="r-reservada">tectonic</span> <span class="r-reservada">fracture</span> {
+        <span class="r-reservada">shard</span> alias_ptr: *<span class="r-reservada">stone</span> = &amp;x;
+        *alias_ptr = *alias_ptr + <span class="r-numero">1</span>;
+    }
+
+    <span class="r-reservada">tectonic</span> <span class="r-reservada">bedrock</span> {
+        <span class="r-reservada">shard</span> native_ptr: *<span class="r-reservada">stone</span> = &amp;x;
+        *native_ptr = *native_ptr + <span class="r-numero">1</span>;
+    }
+
+    <span class="r-reservada">echo</span>(x);
+
+    separator(<span class="r-string">&quot;Structs&quot;</span>);
+
+    <span class="r-reservada">forge</span> hero: Hero;
+    hero.name = <span class="r-string">&quot;Obsidian Knight&quot;</span>;
+    hero.hp = <span class="r-numero">120</span>;
+    hero.speed = accelerate(<span class="r-numero">1.5</span>, <span class="r-numero">2.0</span>);
+    <span class="r-reservada">echo</span>(hero.name);
+    <span class="r-reservada">echo</span>(hero.hp);
+    <span class="r-reservada">echo</span>(hero.speed);
+
+    separator(<span class="r-string">&quot;Runtime Math&quot;</span>);
+
+    <span class="r-reservada">forge</span> power: <span class="r-reservada">crystal</span> = ofs_pow(<span class="r-numero">2.0</span>, <span class="r-numero">8.0</span>);
+    <span class="r-reservada">forge</span> root: <span class="r-reservada">crystal</span> = ofs_sqrt(<span class="r-numero">81.0</span>);
+    <span class="r-reservada">echo</span>(power);
+    <span class="r-reservada">echo</span>(root);
+
+    separator(<span class="r-string">&quot;Done&quot;</span>);
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;OFS showcase completed&quot;</span>);
+    <span class="r-reservada">echo</span>(<span class="r-string">&quot;END&quot;</span>);
+}
+</code></pre>
+  
+</main>
+<footer class="corpo rodape">
+  <p>Página estática do Ofsplay: mostra o código sem precisar de servidor.
+  Para executar, use o playground (precisa do backend).</p>
+</footer>
+</body>
+</html>
