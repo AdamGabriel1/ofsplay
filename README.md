@@ -169,3 +169,18 @@ tests/mock-ofs.js      mock do compilador para os testes
 
 Apache-2.0 (texto integral em `LICENSE`). Detalhes de marca e dos
 conteúdos de terceiros em `NOTICE`.
+
+## Versão WebAssembly (`wasm/`)
+
+O interpretador OFS em WebAssembly, o runtime e os testes de paridade com o compilador nativo ficam em `wasm/`. Esta pasta foi unificada com o antigo repositório `ofsplay-wasm`.
+
+Testes (rodar na raiz deste repositório):
+
+```
+node --test wasm/testes/              # paridade wasm x ofs nativo (49 testes)
+node wasm/cliente/teste/ofs_run.teste.mjs   # worker com o mock de interpretador
+```
+
+- `wasm/testes/gerar-esperado.sh` usa os exemplos de `exemplos/`. Para outro caminho, defina `OFSPLAY_EXEMPLOS`.
+- O `ofs_run_mock.wasm` é gerado a partir de `ofs_run_mock.c`; o comando de build está no próprio arquivo.
+- Pastas de pesquisa e saídas de build não estão no repositório (ver `wasm/README-GITIGNORE.md`).
