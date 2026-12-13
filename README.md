@@ -19,14 +19,16 @@ O nome do produto é **Ofsplay**; "OFS" é apenas o nome da linguagem
 * **Modo somente-HTML**: cada exemplo também tem uma página estática
   realçada em `exemplos-html/` que abre direto no navegador
   (`file://`), sem servidor;
-* Botão *Executar* que envia o código ao backend, ou roda no navegador
-  (WASM) quando não há backend;
+* Botão *Executar* que roda o código no navegador (WASM), o padrão; o
+  compilador nativo `ofs` só entra com `node servidor.js --nativo`;
 * Acessível por teclado, contraste WCAG 2.1 AA e layout que funciona em
   celular.
 
 ## Requisitos
 
 * Node.js 18 ou mais novo (só isso; nenhuma dependência npm);
+Só para o modo nativo (`--nativo`):
+
 * o compilador `ofs` instalado (o Ofsplay não traz compilador);
 * o launcher do `ofs` precisa do `clang` no `PATH` em todas as
   execuções — inclusive `ofs run` interpretado (o launcher detecta
@@ -43,15 +45,26 @@ cai no `PATH` com aviso no stderr).
 ```bash
 node servidor.js
 # Ofsplay no ar: http://127.0.0.1:8765
+# modo WASM (no navegador). Use --nativo para o compilador ofs.
 ```
+
+Padrão: o código roda no navegador (WASM). O servidor só entrega as
+páginas; `POST /api/executar` responde 404.
+
+**Aviso — modo nativo.** `node servidor.js --nativo` executa o `ofs`
+instalado na sua máquina, com o código recebido pela rede (no
+loopback, por padrão). O modo nativo **não isola rede, CPU nem memória**:
+o programa tem acesso à rede e ao disco com as permissões do usuário, e
+pode consumir CPU e memória dentro dos 5 s. Só use em máquina de confiança
+ou dentro de um container (ver `LIMITES.md`).
 
 Variáveis opcionais: `PORTA` (padrão 8765) e `OFSPLAY_ENDERECO`
 (padrão `127.0.0.1` — por padrão o servidor só aceita conexões
 locais).
 
-O backend grava o código recebido num diretório temporário, roda
-`ofs run` ali com limite de **5 segundos** e limite de saída de
-**64 KB**, e apaga o diretório no fim. O que isso significa de
+No modo nativo o backend grava o código recebido num diretório
+temporário, roda `ofs run` ali com limite de **5 segundos** e limite de
+saída de **64 KB**, e apaga o diretório no fim. O que isso significa de
 segurança — e o que não significa — está em `LIMITES.md`.
 
 ## Executar no navegador (GitHub Pages)
@@ -64,16 +77,18 @@ saída do servidor local.
 
 O botão *Executar* escolhe o caminho sozinho:
 
-* com `node servidor.js` rodando, usa o compilador `ofs` nativo;
-* sem servidor (Pages, ou o HTML aberto por hospedagem estática), usa o
-  interpretador WASM e mostra `navegador (WASM)` no estado.
+* por padrão (Pages, servidor sem `--nativo`, ou HTML aberto por
+  hospedagem estática), usa o interpretador WASM e mostra
+  `navegador (WASM)` no estado;
+* com `node servidor.js --nativo` rodando, usa o compilador `ofs` nativo
+  e mostra `nativo (servidor local)`.
 
 Diferenças do modo WASM: ele interpreta (não gera binário) e não tem as
 funções que dependem de sistema operacional (`fork`, `system`, `dlopen`,
 processos — respondem `nao suportado no playground`). `quartz` (assembly
 inline) é rejeitado antes de rodar, com a linha do erro. `extern vein` só
 funciona para as externs que o playground implementa (lista em
-`wasm/README.md`). Os 28 exemplos de `exemplos/` dão a mesma saída que o
+`wasm/README.md`). Os 27 programas de `exemplos/` dão a mesma saída que o
 `ofs run` nativo. Arquivos `file://` não carregam o módulo: use o servidor
 local ou a versão publicada.
 

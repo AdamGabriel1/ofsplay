@@ -3,16 +3,18 @@
  * Ofsplay — servidor do playground.
  *
  * Backend mínimo, Node puro (sem dependências): serve os arquivos
- * estáticos de `public/` e expõe `POST /api/executar`, que grava o
- * código num diretório temporário e roda `ofs run` com limite de
- * tempo (5 s) e limite de saída (64 KB).
+ * estáticos de `public/` e expõe `GET /api/modo`. Com `--nativo`, também
+ * `POST /api/executar`, que grava o código num diretório temporário e roda
+ * `ofs run` com limite de tempo (5 s) e limite de saída (64 KB).
  *
- * Isto NÃO é isolamento de segurança de verdade — ver LIMITES.md.
- * Para uso público, rode atrás de um container (exemplo no LIMITES.md).
+ * Padrão: sem `--nativo` o playground roda o WASM no navegador e o
+ * `/api/executar` responde 404. O modo nativo NÃO isola rede, CPU nem
+ * memória — ver LIMITES.md. Para uso público, rode atrás de um container.
  *
  * Uso:
- *   node servidor.js            # sobe em http://127.0.0.1:8765
- *   PORTA=9000 node servidor.js # porta pela variável PORTA
+ *   node servidor.js            # WASM: só estáticos, sem execução no servidor
+ *   node servidor.js --nativo   # também executa com o ofs nativo
+ *   PORTA=9000 node servidor.js --nativo # porta pela variável PORTA
  *
  * O compilador é procurado em OFSPLAY_OFS, depois LAPIDA_OFS e, por
  * fim, `ofs` no PATH — o usuário instala o compilador, o Ofsplay não
@@ -37,6 +39,17 @@ const PASTA_PUBLIC = path.join(RAIZ, "public");
 const LIMITE_TEMPO_MS = 5_000; // 5 segundos de execução
 const LIMITE_SAIDA_BYTES = 64 * 1024; // 64 KB de saída (stdout + stderr)
 const LIMITE_CORPO_BYTES = 256 * 1024; // 256 KB de código enviado
+// Teto de `ofs` simultâneos (máquina com 2 CPUs). Excedente recebe 503 em vez de fila.
+const MAX_EXECUCOES = 2;
+let execucoesAtivas = 0;
+// Cabeçalhos em toda resposta: sem enquadramento de outro site e sem vazar a URL de origem.
+const CABECALHOS_SEGURANCA = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "same-origin",
+  "Content-Security-Policy": "frame-ancestors 'none'",
+};
+const TIMEOUT_REQUISICAO_MS = 15_000; // corpo lento não prende o servidor
 
 // ------------------------------------------------------------ o compilador
 
@@ -211,6 +224,14 @@ function caminhoSeguro(base, url) {
   const alvo = path.normalize(path.join(base, relativo));
   // separador final: sem ele, base "public" aceitaria o irmão "public2"
   if (alvo !== base && !alvo.startsWith(base + path.sep)) return null;
+  // symlink dentro da pasta apontando para fora: o caminho real tem de continuar dentro
+  try {
+    const real = fs.realpathSync(alvo);
+    const realBase = fs.realpathSync(base);
+    if (real !== realBase && !real.startsWith(realBase + path.sep)) return null;
+  } catch {
+    // inexistente: segue e servirArquivo responde 404
+  }
   return alvo;
 }
 
@@ -247,69 +268,125 @@ function lerCorpoJson(req, cb) {
   req.on("error", () => cb({ status: 400, corpo: { erro: "leitura interrompida" } }));
 }
 
-const servidor = http.createServer((req, res) => {
-  const url = new URL(req.url, "http://ofsplay.local");
+// Com o servidor preso ao loopback, recusa Host estranho (DNS rebinding:
+// um site externo apontado para 127.0.0.1 ainda seria "mesma origem").
+const LOCAIS = ["127.0.0.1", "localhost", "::1", "[::1]"];
+function hostPermitido(req) {
+  if (!LOCAIS.includes(ENDERECO)) return true; // exposto de propósito via OFSPLAY_ENDERECO
+  const host = (req.headers.host || "").replace(/:\d+$/, "");
+  return LOCAIS.includes(host);
+}
 
-  if (req.method === "POST" && url.pathname === "/api/executar") {
-    const ofs = acharOfs();
-    if (!ofs) {
-      res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
-      res.end(
-        JSON.stringify({
-          erro:
-            "compilador ofs não encontrado: instale o ofs e/ou defina OFSPLAY_OFS ou LAPIDA_OFS",
-        })
-      );
+function criarServidor({ nativo = false } = {}) {
+  const srv = http.createServer((req, res) => {
+    for (const [k, v] of Object.entries(CABECALHOS_SEGURANCA)) res.setHeader(k, v);
+    const url = new URL(req.url, "http://ofsplay.local");
+
+    if (!hostPermitido(req)) {
+      res.writeHead(403);
+      res.end();
       return;
     }
-    lerCorpoJson(req, (r) => {
-      if (r.status) {
-        res.writeHead(r.status, { "Content-Type": "application/json; charset=utf-8" });
-        res.end(JSON.stringify(r.corpo));
+
+    if (req.method === "GET" && url.pathname === "/api/modo") {
+      res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+      res.end(JSON.stringify({ modo: nativo ? "nativo" : "wasm" }));
+      return;
+    }
+
+    if (req.method === "POST" && url.pathname === "/api/executar") {
+      if (!nativo) {
+        res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ erro: "modo nativo desativado: inicie com --nativo" }));
         return;
       }
-      executarCodigo(r.corpo.codigo, ofs, (resultado) => {
-        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-        res.end(JSON.stringify(resultado));
+      // form HTML (enctype text/plain) envia POST cross-site sem CORS; JSON
+      // exige preflight, que este servidor não aprova: só aceita application/json
+      if (!(req.headers["content-type"] || "").startsWith("application/json")) {
+        res.writeHead(415, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ erro: "use Content-Type: application/json" }));
+        return;
+      }
+      const ofs = acharOfs();
+      if (!ofs) {
+        res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(
+          JSON.stringify({
+            erro:
+              "compilador ofs não encontrado: instale o ofs e/ou defina OFSPLAY_OFS ou LAPIDA_OFS",
+          })
+        );
+        return;
+      }
+      lerCorpoJson(req, (r) => {
+        if (r.status) {
+          res.writeHead(r.status, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify(r.corpo));
+          return;
+        }
+        if (execucoesAtivas >= MAX_EXECUCOES) {
+          res.writeHead(503, { "Content-Type": "application/json; charset=utf-8", "Retry-After": "1" });
+          res.end(JSON.stringify({ erro: "servidor ocupado: tente de novo em instantes" }));
+          return;
+        }
+        execucoesAtivas++;
+        executarCodigo(r.corpo.codigo, ofs, (resultado) => {
+          execucoesAtivas--;
+          res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+          res.end(JSON.stringify(resultado));
+        });
       });
-    });
-    return;
-  }
+      return;
+    }
 
-  if (req.method !== "GET" && req.method !== "HEAD") {
-    res.writeHead(405, { Allow: "GET, HEAD, POST" });
-    res.end();
-    return;
-  }
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405, { Allow: "GET, HEAD, POST" });
+      res.end();
+      return;
+    }
 
-  // páginas estáticas dos exemplos ficam ao lado de public/; o alias
-  // /public/ existe para os links "../public/index.html" das páginas
-  // estáticas funcionarem tanto via servidor quanto via file://
-  let base = PASTA_PUBLIC;
-  let caminho;
-  if (url.pathname.startsWith("/exemplos-html/")) {
-    base = path.join(RAIZ, "exemplos-html");
-    caminho = caminhoSeguro(base, url.pathname.slice("/exemplos-html".length));
-  } else if (url.pathname.startsWith("/public/")) {
-    caminho = caminhoSeguro(PASTA_PUBLIC, url.pathname.slice("/public".length));
-  } else {
-    caminho = caminhoSeguro(PASTA_PUBLIC, url.pathname === "/" ? "/index.html" : url.pathname);
-  }
-  if (!caminho) {
-    res.writeHead(400);
-    res.end();
-    return;
-  }
-  servirArquivo(res, caminho);
-});
+    // páginas estáticas dos exemplos ficam ao lado de public/; o alias
+    // /public/ existe para os links "../public/index.html" das páginas
+    // estáticas funcionarem tanto via servidor quanto via file://
+    let base = PASTA_PUBLIC;
+    let caminho;
+    if (url.pathname.startsWith("/exemplos-html/")) {
+      base = path.join(RAIZ, "exemplos-html");
+      caminho = caminhoSeguro(base, url.pathname.slice("/exemplos-html".length));
+    } else if (url.pathname.startsWith("/public/")) {
+      caminho = caminhoSeguro(PASTA_PUBLIC, url.pathname.slice("/public".length));
+    } else {
+      caminho = caminhoSeguro(PASTA_PUBLIC, url.pathname === "/" ? "/index.html" : url.pathname);
+    }
+    if (!caminho) {
+      res.writeHead(400);
+      res.end();
+      return;
+    }
+    servirArquivo(res, caminho);
+  });
+  srv.requestTimeout = TIMEOUT_REQUISICAO_MS;
+  return srv;
+}
 
 // ------------------------------------------------------------ linha cmd
 
 if (require.main === module) {
-  const ofs = acharOfs();
-  servidor.listen(PORTA, ENDERECO, () => {
-    process.stdout.write(
+  const nativo = process.argv.includes("--nativo");
+  const ofs = nativo ? acharOfs() : null;
+  criarServidor({ nativo }).listen(PORTA, ENDERECO, () => {
+    const cabeca =
       `Ofsplay no ar: http://${ENDERECO}:${PORTA}\n` +
+      (LOCAIS.includes(ENDERECO)
+        ? ""
+        : `AVISO: exposto na rede (${ENDERECO}). Sem autenticação: qualquer host que alcançar este endereço executa código como este usuário.\n`);
+    if (!nativo) {
+      process.stdout.write(cabeca + "modo WASM (no navegador). Use --nativo para o compilador ofs.\n");
+      return;
+    }
+    process.stdout.write(
+      cabeca +
+        "AVISO: modo NATIVO. O programa NAO e isolado: rede, disco, CPU e memoria sao livres (ver LIMITES.md).\n" +
         (ofs
           ? `compilador: ${ofs}\n`
           : "AVISO: compilador ofs não encontrado (defina OFSPLAY_OFS ou LAPIDA_OFS)\n")
@@ -317,4 +394,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { servidor, executarCodigo, acharOfs, caminhoSeguro, LIMITE_TEMPO_MS, LIMITE_SAIDA_BYTES, LIMITE_CORPO_BYTES };
+module.exports = { criarServidor, executarCodigo, acharOfs, caminhoSeguro, LIMITE_TEMPO_MS, LIMITE_SAIDA_BYTES, LIMITE_CORPO_BYTES };

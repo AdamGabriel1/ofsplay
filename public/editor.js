@@ -2,9 +2,9 @@
  * Ofsplay — editor ao vivo: realce, numeração de linhas e Executar.
  *
  * Sem dependências: realce.js (regras de cor), dados-exemplos.js
- * (gerado por gerar-exemplos.js) e este arquivo. O Executar usa o
- * servidor local quando ele existe; sem ele (GitHub Pages), roda o
- * interpretador OFS em WebAssembly no navegador (runner.js).
+ * (gerado por gerar-exemplos.js) e este arquivo. O Executar roda o
+ * interpretador OFS em WebAssembly no navegador (runner.js), salvo se o
+ * servidor local foi iniciado com --nativo (ver servidor.js).
  */
 (function () {
   "use strict";
@@ -118,8 +118,7 @@
     estado.className = "estado" + (classe ? " " + classe : "");
   }
 
-  // Sem servidor (GitHub Pages), o Executar roda o interpretador WASM no navegador.
-  var SEM_BACKEND = { semBackend: true };
+  // Executar padrão: interpretador WASM no navegador (runner.js).
   var runnerPromise = null;
 
   function carregarRunner() {
@@ -159,6 +158,34 @@
       });
   }
 
+  // Só o servidor iniciado com --nativo responde "nativo"; em qualquer outro
+  // caso (Pages, file://, servidor padrão) o pedido cai no WASM.
+  function modoNativo() {
+    return fetch("/api/modo")
+      .then(function (resp) { return resp.ok ? resp.json() : {}; })
+      .then(function (j) { return j.modo === "nativo"; })
+      .catch(function () { return false; });
+  }
+
+  function executarNoServidor() {
+    definirEstado("executando no servidor (nativo)…", "");
+    return fetch("/api/executar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ codigo: area.value }),
+    })
+      .then(function (resp) {
+        return resp.json().then(function (j) {
+          if (!resp.ok) throw new Error(j.erro || "erro do servidor");
+          return j;
+        });
+      })
+      .then(function (r) { mostrarResultado(r, "nativo (servidor local)"); })
+      .catch(function (e) {
+        definirEstado("erro do servidor (" + e.message + ").", "erro");
+      });
+  }
+
   function executar() {
     if (botao.disabled) return;
     botao.disabled = true;
@@ -168,29 +195,8 @@
     erros.hidden = true;
     tituloErros.hidden = true;
 
-    fetch("/api/executar", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ codigo: area.value }),
-    })
-      .then(function (resp) {
-        if (resp.status === 502 || resp.status === 500) {
-          return resp.json().then(function (j) {
-            throw Object.assign(new Error(j.erro || "erro do servidor"), { servidor: true });
-          });
-        }
-        // host estático (GitHub Pages): não aceita POST
-        if (!resp.ok) throw SEM_BACKEND;
-        return resp.json();
-      })
-      .then(function (r) { mostrarResultado(r, "servidor local"); })
-      .catch(function (e) {
-        if (e && e.servidor) {
-          definirEstado("erro do servidor (" + e.message + ").", "erro");
-          return;
-        }
-        return executarNoNavegador();
-      })
+    modoNativo()
+      .then(function (nativo) { return nativo ? executarNoServidor() : executarNoNavegador(); })
       .finally(function () { botao.disabled = false; });
   }
 

@@ -16,21 +16,25 @@ const { test } = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
-const { servidor, executarCodigo, caminhoSeguro, LIMITE_SAIDA_BYTES } = require("./servidor.js");
+const { criarServidor, executarCodigo, caminhoSeguro, LIMITE_SAIDA_BYTES } = require("./servidor.js");
 
 const MOCK = path.join(__dirname, "tests", "mock-ofs.js");
 
 // ---------------------------------------------------------------- helpers
-function ouvir() {
+// Os testes de POST /api/executar sobem o servidor em modo nativo (--nativo);
+// o padrão (WASM) é coberto por testes próprios no fim da seção de servidor.
+let atual = null;
+function ouvir(opcoes = { nativo: true }) {
+  atual = criarServidor(opcoes);
   return new Promise((resolve) => {
-    servidor.listen(0, "127.0.0.1", () => {
-      resolve(servidor.address().port);
+    atual.listen(0, "127.0.0.1", () => {
+      resolve(atual.address().port);
     });
   });
 }
 
 function fechar() {
-  return new Promise((resolve) => servidor.close(resolve));
+  return new Promise((resolve) => atual.close(resolve));
 }
 
 async function post(porta, corpo) {
@@ -196,9 +200,35 @@ test("servidor: corpo vazio é 400", async (t) => {
   t.after(() => fechar());
   const resp = await fetch(`http://127.0.0.1:${porta}/api/executar`, {
     method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: "",
   });
   assert.strictEqual(resp.status, 400);
+});
+
+test("servidor: POST sem application/json (form cross-site) é 415", async (t) => {
+  const porta = await ouvir();
+  t.after(() => fechar());
+  const resp = await fetch(`http://127.0.0.1:${porta}/api/executar`, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=UTF-8" },
+    body: '{"codigo":"// oi\\n"}',
+  });
+  assert.strictEqual(resp.status, 415);
+});
+
+test("servidor: Host estranho (DNS rebinding) é recusado com 403", async (t) => {
+  const porta = await ouvir();
+  t.after(() => fechar());
+  const http = require("node:http");
+  const status = await new Promise((resolve, reject) => {
+    const req = http.get(
+      { host: "127.0.0.1", port: porta, path: "/", headers: { host: "evil.example:" + porta } },
+      (res) => { res.resume(); resolve(res.statusCode); }
+    );
+    req.on("error", reject);
+  });
+  assert.strictEqual(status, 403);
 });
 
 test("servidor: código gigante é recusado com 413", async (t) => {
@@ -266,6 +296,23 @@ test("servidor: /api/executar sem ofs devolve erro claro (500)", async (t) => {
     if (salvo) process.env.OFSPLAY_OFS = salvo;
     if (salvoLapida) process.env.LAPIDA_OFS = salvoLapida;
   }
+});
+
+test("padrão WASM: sem --nativo, /api/executar é 404 e /api/modo diz wasm", async (t) => {
+  const porta = await ouvir({ nativo: false });
+  t.after(() => fechar());
+  const modo = await (await fetch(`http://127.0.0.1:${porta}/api/modo`)).json();
+  assert.strictEqual(modo.modo, "wasm");
+  const resp = await post(porta, { codigo: "// x\n" });
+  assert.strictEqual(resp.status, 404);
+  assert.ok((await resp.json()).erro.includes("--nativo"));
+});
+
+test("modo nativo: /api/modo diz nativo", async (t) => {
+  const porta = await ouvir({ nativo: true });
+  t.after(() => fechar());
+  const modo = await (await fetch(`http://127.0.0.1:${porta}/api/modo`)).json();
+  assert.strictEqual(modo.modo, "nativo");
 });
 
 // ------------------------------------------------- HTML sem dados pessoais
@@ -348,4 +395,48 @@ test("[ofs real] loop infinito morre no limite de tempo", { skip: !TEM_OFS_REAL 
   );
   assert.strictEqual(r.porTempo, true);
   assert.strictEqual(r.codigo, null);
+});
+
+// ------------------------------------------------ segurança (cabeçalhos, symlink, teto)
+
+test("toda resposta leva cabeçalhos anti-enquadramento e de referrer", async () => {
+  const porta = await ouvir({ nativo: false });
+  try {
+    const r = await fetch(`http://127.0.0.1:${porta}/`);
+    assert.strictEqual(r.headers.get("x-frame-options"), "DENY");
+    assert.strictEqual(r.headers.get("content-security-policy"), "frame-ancestors 'none'");
+    assert.strictEqual(r.headers.get("referrer-policy"), "same-origin");
+    assert.strictEqual(r.headers.get("x-content-type-options"), "nosniff");
+  } finally {
+    await fechar();
+  }
+});
+
+test("symlink dentro da pasta apontando para fora nao e servido", () => {
+  const base = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "ofsplay-base-"));
+  const fora = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "ofsplay-fora-"));
+  try {
+    fs.writeFileSync(path.join(fora, "segredo.txt"), "x");
+    fs.writeFileSync(path.join(base, "ok.txt"), "y");
+    fs.symlinkSync(fora, path.join(base, "link"));
+    assert.strictEqual(caminhoSeguro(base, "/link/segredo.txt"), null);
+    assert.ok(caminhoSeguro(base, "/ok.txt"));
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+    fs.rmSync(fora, { recursive: true, force: true });
+  }
+});
+
+test("teto de execucoes simultaneas: excedente recebe 503", async () => {
+  const porta = await ouvir();
+  try {
+    const lentas = [post(porta, { codigo: "// DORME 3000\n" }), post(porta, { codigo: "// DORME 3000\n" })];
+    await new Promise((r) => setTimeout(r, 300));
+    const terceira = await post(porta, { codigo: "// oi\n" });
+    assert.strictEqual(terceira.status, 503);
+    assert.strictEqual(terceira.headers.get("retry-after"), "1");
+    await Promise.all(lentas);
+  } finally {
+    await fechar();
+  }
 });

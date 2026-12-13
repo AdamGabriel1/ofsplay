@@ -4,6 +4,18 @@ Este arquivo existe para dizer com clareza o que o backend do Ofsplay
 consegue impor **sozinho** e o que ele **não** impõe. Se você pretende
 expô-lo a pessoas que não se confiam, leia até o fim.
 
+## Modo padrão e modo nativo
+
+* **Padrão (WASM):** o código roda no navegador, no sandbox do próprio
+  navegador. O servidor só entrega as páginas e `POST /api/executar`
+  responde 404. Limites de tempo, saída e memória (5 s, 64 KB, 128 MB)
+  são aplicados pelo worker no navegador.
+* **Nativo (`node servidor.js --nativo`):** executa o `ofs` instalado na
+  máquina do servidor. **O modo nativo não isola rede, CPU nem memória.**
+  Os limites das seções abaixo valem para ele, mas o programa continua
+  com as permissões do usuário que roda o servidor. Ative só com
+  confiança no código, ou dentro de um container como descrito adiante.
+
 ## O que o backend impõe de verdade
 
 | Limite | Como é aplicado |
@@ -42,8 +54,11 @@ podman run --rm --network=none \
   -v ./ofsplay:/srv/ofsplay:ro \
   -p 127.0.0.1:8765:8765 \
   docker.io/library/node:22-slim \
-  node /srv/ofsplay/servidor.js
+  node /srv/ofsplay/servidor.js --nativo
 ```
+
+Sem `--nativo` o mesmo container só entrega as páginas e o código roda no
+navegador de quem acessa, que é a opção mais segura para público.
 
 * `--network=none`: sem rede para o processo (e para os programas OFS
   que ele executar);
@@ -60,7 +75,7 @@ confiança no próprio pipeline.
 
 ## Modo navegador (WASM)
 
-Sem servidor local, o Executar roda o interpretador WASM no navegador (ver
+Por padrão (sem `--nativo`, e também no GitHub Pages), o Executar roda o interpretador WASM no navegador (ver
 `wasm/README.md`). Limites: 5 s, 64 KB de saída, 128 MB de memória. O sandbox
 é o próprio navegador: o programa não acessa arquivos nem rede. Não há
 `fork`, `system`, `dlopen` nem `quartz`; `extern vein` só para as externs
