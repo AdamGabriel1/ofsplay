@@ -5,24 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Packages demo — exemplo de OFS (Ofsplay)</title>
 <style>
-:root{--fundo:#10141b;--painel:#171d26;--borda:#2a3444;--texto:#e8ecf3;
---suave:#a8b3c4;--reservada:#82c4ff;--tipo:#7ce0b3;--string:#ffb86c;
---numero:#d2a8ff;--comentario:#8b95a7;--anexo:#6ee7ff;--acento:#1d4ed8;
---acento-foco:#60a5fa;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-*{box-sizing:border-box}body{margin:0;background:var(--fundo);color:var(--texto);
-font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
-a{color:var(--acento-foco)}
-.topo{background:var(--painel);border-bottom:1px solid var(--borda)}
+:root{color-scheme:light;--page:#fff;--surface:#fff;--surface-muted:#f7f4fb;--ink:#21172b;
+--muted:#5f566d;--line:#e7e0ee;--accent:#7c3aed;--accent-hover:#6d28d9;--focus:#6d28d9;
+--syn-reservada:#7e2fd0;--syn-tipo:#6a4bd0;--syn-string:#8a4b0f;--syn-numero:#a31bb0;
+--syn-comentario:#5f566d;--syn-anexo:#0f6a7a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--page:#111;
+--surface:#1a1a1a;--surface-muted:#242424;--ink:#f5f5f5;--muted:#b3b3b3;--line:#383838;
+--accent:#c084fc;--accent-hover:#d8b4fe;--focus:#d8b4fe;--syn-reservada:#c084fc;--syn-tipo:#a78bfa;
+--syn-string:#f5b56a;--syn-numero:#f0abfc;--syn-comentario:#a3a3a3;--syn-anexo:#67e8f9}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);line-height:1.55}
+a{color:var(--accent)}
+.topo{background:var(--surface);border-bottom:1px solid var(--line)}
 .topo-conteudo,.corpo{max-width:980px;margin:0 auto;padding:1rem 1.25rem}
-h1{margin:0;font-size:1.5rem}.desc{color:var(--suave);margin:.3rem 0 0}
-nav{margin-top:.6rem;font-size:.95rem}
-pre{margin:0;background:var(--painel);border:1px solid var(--borda);border-radius:8px;
-padding:1rem;overflow:auto;font:.9rem/1.5 var(--mono);tab-size:4}
-.r-reservada{color:var(--reservada);font-weight:600}.r-tipo{color:var(--tipo)}
-.r-string{color:var(--string)}.r-numero{color:var(--numero)}
-.r-comentario{color:var(--comentario);font-style:italic}.r-anexo{color:var(--anexo)}
-.rodape{color:var(--suave);font-size:.85rem}
-a:focus-visible{outline:3px solid var(--acento-foco);outline-offset:2px}
+h1{margin:0;font-size:1.4rem;font-weight:800;letter-spacing:-.02em}.desc{color:var(--muted);margin:.3rem 0 0}
+nav{margin-top:.6rem;font-size:.92rem}
+pre{margin:0;background:var(--surface-muted);border:1px solid var(--line);border-radius:10px;
+padding:1rem;overflow:auto;font:.9rem/1.5 var(--mono);tab-size:4;color:var(--ink)}
+.r-reservada{color:var(--syn-reservada);font-weight:650}.r-tipo{color:var(--syn-tipo)}
+.r-string{color:var(--syn-string)}.r-numero{color:var(--syn-numero)}
+.r-comentario{color:var(--syn-comentario);font-style:italic}.r-anexo{color:var(--syn-anexo)}
+.rodape{color:var(--muted);font-size:.85rem}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
 </style>
 </head>
 <body>

@@ -1,94 +1,163 @@
 /*
- * Ofsplay — folha de estilo.
- * Paleta escura com contraste verificado em WCAG 2.1 nível AA
- * (texto normal ≥ 4,5:1) — ver README, seção Acessibilidade.
+ * Ofsplay — folha de estilo, baseada no design system do ofs-libs
+ * (catalogo/estilo.css). Tokens em :root; tema escuro por preferência do
+ * sistema ou por data-theme="dark". Contraste WCAG 2.1 AA (texto ≥ 4,5:1).
  */
 
 :root {
-  --fundo: #10141b;
-  --painel: #171d26;
-  --painel-2: #1c2430;
-  --borda: #2a3444;
-  --texto: #e8ecf3;          /* ≈ 15:1 sobre --fundo */
-  --texto-suave: #a8b3c4;    /* ≈ 8:1  sobre --fundo */
-  --reservada: #82c4ff;      /* ≈ 9:1  */
-  --tipo: #7ce0b3;           /* ≈ 11:1 */
-  --string: #ffb86c;         /* ≈ 10:1 */
-  --numero: #d2a8ff;         /* ≈ 10:1 */
-  --comentario: #8b95a7;     /* ≈ 5,6:1 */
-  --anexo: #6ee7ff;          /* ≈ 12:1 */
-  --erro: #ff9d9d;           /* ≈ 9:1  */
-  --ok: #7ce0b3;
-  --aviso: #ffcc66;          /* ≈ 11:1 */
-  --acento: #1d4ed8;         /* texto branco ≈ 6,7:1 */
-  --acento-foco: #60a5fa;    /* anel de foco ≈ 7:1 */
-  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas,
+  color-scheme: light;
+  --page: #ffffff;
+  --surface: #ffffff;
+  --surface-muted: #f7f4fb;
+  --ink: #21172b;            /* 17:1 sobre --page */
+  --muted: #5f566d;          /* 6,9:1 sobre --page */
+  --line: #e7e0ee;
+  --accent: #7c3aed;         /* botão: texto branco 5,7:1 */
+  --accent-hover: #6d28d9;
+  --accent-soft: #f0e7ff;
+  --focus: #6d28d9;
+  --syn-reservada: #7e2fd0;  /* 5,6:1 sobre --surface-muted */
+  --syn-tipo: #6a4bd0;       /* 5,4:1 */
+  --syn-string: #8a4b0f;     /* 6,1:1 */
+  --syn-numero: #a31bb0;     /* 5,9:1 */
+  --syn-comentario: #5f566d; /* 6,4:1 */
+  --syn-anexo: #0f6a7a;      /* 5,9:1 */
+  --ok: #35694b;             /* ≈ 5,6:1 sobre --surface-muted */
+  --erro: #b91c1c;           /* 6,5:1 */
+  --aviso: #92400e;          /* 7,0:1 */
+  --shadow: 0 12px 30px rgb(40 20 80 / 8%);
+  --mono: ui-monospace, SFMono-Regular, Menlo, "Cascadia Code", Consolas,
           "Liberation Mono", monospace;
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+          "Noto Sans", "Liberation Sans", sans-serif;
+}
+
+/* tema escuro: preferência do sistema, sem sobrescrever quem escolheu claro */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #111111;
+    --surface: #1a1a1a;
+    --surface-muted: #242424;
+    --ink: #f5f5f5;           /* 16:1 */
+    --muted: #b3b3b3;         /* 8,3:1 */
+    --line: #383838;
+    --accent: #c084fc;
+    --accent-hover: #d8b4fe;
+    --accent-soft: #242424;
+    --focus: #d8b4fe;
+    --syn-reservada: #c084fc; /* 5,9:1 */
+    --syn-tipo: #a78bfa;      /* 5,7:1 */
+    --syn-string: #f5b56a;    /* 9,6:1 */
+    --syn-numero: #f0abfc;    /* 8,8:1 */
+    --syn-comentario: #a3a3a3;/* 7,0:1 */
+    --syn-anexo: #67e8f9;     /* 10:1 */
+    --ok: #38ef7d;
+    --erro: #f87171;          /* 6,3:1 */
+    --aviso: #fcd34d;         /* 11:1 */
+    --shadow: 0 18px 55px rgb(0 0 0 / 30%);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111111;
+  --surface: #1a1a1a;
+  --surface-muted: #242424;
+  --ink: #f5f5f5;
+  --muted: #b3b3b3;
+  --line: #383838;
+  --accent: #c084fc;
+  --accent-hover: #d8b4fe;
+  --accent-soft: #242424;
+  --focus: #d8b4fe;
+  --syn-reservada: #c084fc;
+  --syn-tipo: #a78bfa;
+  --syn-string: #f5b56a;
+  --syn-numero: #f0abfc;
+  --syn-comentario: #a3a3a3;
+  --syn-anexo: #67e8f9;
+  --ok: #38ef7d;
+  --erro: #f87171;
+  --aviso: #fcd34d;
+  --shadow: 0 18px 55px rgb(0 0 0 / 30%);
 }
 
 * { box-sizing: border-box; }
-
 html { -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
-  background: var(--fundo);
-  color: var(--texto);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
-               "Liberation Sans", sans-serif;
+  min-width: 320px;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
   line-height: 1.55;
 }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+a { color: var(--accent); text-underline-offset: .2em; }
+a:hover { color: var(--accent-hover); }
 
 /* ------------------------------------------------------------- topo */
 
 .topo {
-  background: var(--painel);
-  border-bottom: 1px solid var(--borda);
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
 }
 
 .topo-conteudo {
-  max-width: 1180px;
+  width: min(100% - 3rem, 1160px);
   margin: 0 auto;
-  padding: 1rem 1.25rem;
+  padding: 1.1rem 0;
 }
+
+.marca { display: inline-flex; align-items: center; gap: .6rem; color: inherit; text-decoration: none; }
+.marca-logo { display: block; width: 32px; height: 32px; object-fit: contain; }
 
 .topo h1 {
   margin: 0;
-  font-size: 1.6rem;
-  letter-spacing: 0.02em;
+  font-size: 1.25rem;
+  font-weight: 850;
+  letter-spacing: .04em;
 }
 
 .subtitulo {
-  margin: 0.25rem 0 0.6rem;
-  color: var(--texto-suave);
+  margin: .25rem 0 .55rem;
+  color: var(--muted);
+  font-size: .92rem;
 }
 
-.topo a {
-  color: var(--acento-foco);
-}
+.topo a { font-size: .88rem; }
 
 /* ------------------------------------------------------------- grade */
 
 .grade {
-  max-width: 1180px;
+  width: min(100% - 3rem, 1160px);
   margin: 0 auto;
-  padding: 1.25rem;
+  padding: 1.5rem 0;
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 1.25rem;
+  gap: 1rem;
   align-items: start;
 }
 
 @media (max-width: 860px) {
-  .grade { grid-template-columns: 1fr; }
-  .topo-conteudo, .grade { padding-left: 0.9rem; padding-right: 0.9rem; }
+  .grade { grid-template-columns: 1fr; width: min(100% - 2rem, 1160px); }
+  .topo-conteudo { width: min(100% - 2rem, 1160px); }
 }
 
 .painel {
-  background: var(--painel);
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1.1rem;
+  box-shadow: var(--shadow);
   min-width: 0;
 }
 
@@ -97,175 +166,223 @@ body {
 .barra {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: .6rem;
   align-items: center;
-  margin-bottom: 0.8rem;
+  margin-bottom: .85rem;
 }
 
-.rotulo-exemplo { color: var(--texto-suave); }
+.rotulo-exemplo {
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 600;
+}
 
 select {
   flex: 1 1 14rem;
   min-width: 0;
-  background: var(--painel-2);
-  color: var(--texto);
-  border: 1px solid var(--borda);
-  border-radius: 6px;
-  padding: 0.5rem 0.6rem;
-  font-size: 1rem;
+  background: var(--surface-muted);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: .55rem .7rem;
+  font: inherit;
+  font-size: .95rem;
 }
+
+select:hover { border-color: var(--accent); }
 
 button {
-  background: var(--acento);
+  background: var(--accent);
   color: #fff;
-  border: 1px solid color-mix(in srgb, var(--acento) 80%, #000);
-  border-radius: 6px;
-  padding: 0.55rem 1rem;
-  font-size: 1rem;
-  min-height: 44px; /* alvo de toque confortável no celular */
+  border: 0;
+  border-radius: 10px;
+  padding: .55rem 1rem;
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 650;
+  min-height: 44px; /* alvo de toque no celular */
   cursor: pointer;
+  transition: background .15s ease, transform .15s ease;
 }
 
-button:hover { filter: brightness(1.15); }
-
+button:hover { background: var(--accent-hover); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button:disabled:hover { background: var(--accent); }
 button:active { transform: translateY(1px); }
 
-/* foco visível em tudo que recebe teclado */
-a:focus-visible, button:focus-visible, select:focus-visible,
-textarea:focus-visible, pre:focus-visible {
-  outline: 3px solid var(--acento-foco);
-  outline-offset: 2px;
+/* botão usa o acento; no escuro o acento é claro e o texto precisa ser escuro */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) button { color: #28133f; }
 }
+:root[data-theme="dark"] button { color: #28133f; }
 
-.atalho { color: #dbe7ff; font-size: 0.85em; opacity: 0.9; }
+.atalho { font-size: .82em; font-weight: 500; opacity: .9; }
 
 /* ------------------------------------------------------------ editor */
 
 .editor-wrap {
   display: flex;
-  gap: 0.5rem;
-  background: var(--painel-2);
-  border: 1px solid var(--borda);
-  border-radius: 6px;
-  padding: 0.6rem;
-  overflow: hidden;
+  align-items: flex-start;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: .6rem;
+  max-height: 34rem;      /* o painel inteiro rola, não a área de texto */
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
 .linhas {
+  position: sticky;       /* a numeração continua visível na rolagem horizontal */
+  left: 0;
+  flex: 0 0 auto;
   margin: 0;
-  padding: 0;
-  color: var(--texto-suave);
-  font: 0.95rem/1.5 var(--mono);
+  padding: 0 .6rem 0 0;
+  background: var(--surface-muted);
+  color: var(--muted);
+  font: .92rem/1.5 var(--mono);
   text-align: right;
   user-select: none;
-  overflow: hidden;
   white-space: pre;
-  min-width: 2ch;
+  min-width: 2.5ch;
 }
 
 .codigo-wrap {
   position: relative;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
+  flex: 0 0 auto;         /* tamanho definido pelo JS, igual ao da área */
+  min-width: 100%;
 }
 
+/* métricas idênticas nas duas camadas: padding e borda zerados, mesma fonte.
+   O painel rola; a área cresce até o conteúdo (tamanho definido pelo JS). */
 #realce, #codigo {
   margin: 0;
-  font: 0.95rem/1.5 var(--mono);
+  padding: 0;
+  border: 0;
+  font: .92rem/1.5 var(--mono);
   white-space: pre;
-  overflow: auto;
   tab-size: 4;
 }
 
-/* o <pre> colorido e a <textarea> transparente precisam ocupar exatamente
-   o mesmo espaço: mesmas métricas, mesma rolagem */
+/* camada colorida: espelho por cima da área de digitação, sem rolagem própria */
 #realce {
   position: absolute;
   inset: 0;
+  overflow: visible;
   pointer-events: none;
-  color: var(--texto);
+  color: var(--ink);
 }
 
 #codigo {
   position: relative;
   display: block;
-  width: 100%;
-  height: 26rem; /* ~ 34 linhas; no celular conta com a rolagem própria */
+  overflow: hidden;       /* sem barra própria: o painel rola */
   background: transparent;
   color: transparent;
-  caret-color: var(--texto);
-  border: 0;
-  resize: vertical;
+  caret-color: var(--ink);
+  resize: none;
+  outline: none;
+  min-height: 12rem;
+}
+
+#codigo:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 #realce code { font: inherit; }
 
-@media (max-width: 860px) {
-  #codigo { height: 18rem; }
-}
 
 .dica-editor {
-  margin: 0.5rem 0 0;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  margin: .55rem 0 0;
+  color: var(--muted);
+  font-size: .82rem;
 }
 
 /* classes de realce (contrastes na paleta acima) */
-.r-reservada  { color: var(--reservada); font-weight: 600; }
-.r-tipo       { color: var(--tipo); }
-.r-string     { color: var(--string); }
-.r-numero     { color: var(--numero); }
-.r-comentario { color: var(--comentario); font-style: italic; }
-.r-anexo      { color: var(--anexo); }
+.r-reservada  { color: var(--syn-reservada); font-weight: 650; }
+.r-tipo       { color: var(--syn-tipo); }
+.r-string     { color: var(--syn-string); }
+.r-numero     { color: var(--syn-numero); }
+.r-comentario { color: var(--syn-comentario); font-style: italic; }
+.r-anexo      { color: var(--syn-anexo); }
 
 /* ------------------------------------------------------------- saída */
 
 .barra-saida {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 0.75rem;
+  align-items: center;
+  gap: .75rem;
   flex-wrap: wrap;
 }
 
-.barra-saida h2 { margin: 0; font-size: 1.1rem; }
+.barra-saida h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -.01em;
+}
 
-.estado { margin: 0; color: var(--texto-suave); font-size: 0.9rem; }
+/* estado vira uma pílula, no espírito dos chips do catálogo */
+.estado {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: .18rem .6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 650;
+  background: var(--surface-muted);
+}
 
 .estado.ok    { color: var(--ok); }
 .estado.erro  { color: var(--erro); }
 .estado.aviso { color: var(--aviso); }
 
 .saida, .erros {
-  margin: 0.6rem 0 0;
-  background: var(--painel-2);
-  border: 1px solid var(--borda);
-  border-radius: 6px;
-  padding: 0.75rem;
+  margin: .65rem 0 0;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: .8rem;
   min-height: 3rem;
   max-height: 24rem;
   overflow: auto;
-  font: 0.9rem/1.5 var(--mono);
+  font: .88rem/1.55 var(--mono);
   white-space: pre-wrap;
   word-break: break-word;
+  color: var(--ink);
 }
 
-.erros { color: var(--erro); }
+.erros { color: var(--erro); border-color: var(--erro); }
 
-.titulo-erros { margin: 0.9rem 0 0; font-size: 1rem; }
+.titulo-erros {
+  margin: 1rem 0 0;
+  font-size: .98rem;
+  font-weight: 650;
+  color: var(--erro);
+}
 
 /* ------------------------------------------------------------ rodapé */
 
 .rodape {
-  max-width: 1180px;
+  width: min(100% - 3rem, 1160px);
   margin: 0 auto;
-  padding: 0 1.25rem 1.5rem;
-  color: var(--texto-suave);
-  font-size: 0.85rem;
+  padding: 1.2rem 0 2rem;
+  color: var(--muted);
+  font-size: .8rem;
+  border-top: 1px solid var(--line);
 }
 
-.rodape strong { color: var(--texto); }
+.rodape strong { color: var(--ink); }
+
+@media (max-width: 860px) {
+  .rodape { width: min(100% - 2rem, 1160px); }
+}
 
 /* ---------------------------------------------- utilitário a11y */
 
@@ -279,4 +396,8 @@ textarea:focus-visible, pre:focus-visible {
   clip: rect(0 0 0 0);
   white-space: nowrap;
   border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
 }

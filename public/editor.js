@@ -55,19 +55,21 @@
     for (var n = 1; n <= linhasTexto.length; n++) numeros.push(n);
     linhas.textContent = numeros.join("\n");
 
-    // rolagem sincronizada (gutter e camada de realce)
-    linhas.scrollTop = area.scrollTop;
-    realceCodigo.parentElement.parentElement.scrollLeft = 0;
-    $("realce").scrollTop = area.scrollTop;
-    $("realce").scrollLeft = area.scrollLeft;
+    // sem rolagem interna: a área cresce até o conteúdo e o painel rola
+    // inteiro, então numeração, realce e digitação nunca saem do lugar
+    var maior = 0;
+    for (var m = 0; m < linhasTexto.length; m++) {
+      maior = Math.max(maior, linhasTexto[m].replace(/\t/g, "    ").length);
+    }
+    var largura = (maior + 2) + "ch";
+    area.style.width = largura;
+    area.style.height = "auto";
+    area.style.height = area.scrollHeight + "px";
+    area.parentElement.style.width = largura;
+    area.parentElement.style.height = area.style.height;
   }
 
   area.addEventListener("input", renderizar);
-  area.addEventListener("scroll", function () {
-    linhas.scrollTop = area.scrollTop;
-    $("realce").scrollTop = area.scrollTop;
-    $("realce").scrollLeft = area.scrollLeft;
-  });
 
   // Tab vira 4 espaços (o padrão do formatador oficial do ofs)
   area.addEventListener("keydown", function (ev) {
@@ -117,6 +119,7 @@
   }
 
   function executar() {
+    if (botao.disabled) return;
     botao.disabled = true;
     definirEstado("executando…", "");
     saida.textContent = "";
@@ -170,5 +173,12 @@
   });
 
   montarLista();
+  // GitHub Pages é estático: não há compilador nem /api/executar.
+  if (/(^|\.)github\.io$/.test(window.location.hostname)) {
+    botao.disabled = true;
+    botao.title = "Precisa do servidor local";
+    definirEstado("Executar precisa do servidor local (node servidor.js). Aqui você navega pelos exemplos e pelo editor.", "aviso");
+  }
+
   renderizar();
 })();

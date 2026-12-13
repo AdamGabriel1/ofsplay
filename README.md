@@ -53,6 +53,21 @@ O backend grava o código recebido num diretório temporário, roda
 **64 KB**, e apaga o diretório no fim. O que isso significa de
 segurança — e o que não significa — está em `LIMITES.md`.
 
+## GitHub Pages
+
+O playground também roda como site estático em
+`https://adamgabriel1.github.io/ofsplay/`. O workflow
+`.github/workflows/pages.yml` roda `node montar-site.js` e publica a pasta
+`_site/` a cada push na `main`.
+
+Limite: o compilador `ofs` é um programa nativo (usa LLVM e `clang`), então
+não roda no navegador nem no Pages. No site publicado você pode ler, editar
+e navegar pelos exemplos, mas o botão *Executar* fica desativado. Para
+executar, rode `node servidor.js` na sua máquina.
+
+Para montar o site localmente: `node montar-site.js`, depois sirva a pasta
+`_site/` com qualquer servidor estático.
+
 ## Como testar
 
 ```bash
@@ -95,12 +110,14 @@ ao vivo (`public/realce.js`), então as cores não divergem.
 servidor.js            backend: arquivos estáticos + POST /api/executar
 servidor.teste.js      testes (node:test; sem internet)
 gerar-exemplos.js      gera dados-exemplos.js e exemplos-html/
+montar-site.js         monta _site/ para o GitHub Pages
+.github/workflows/     publicação no GitHub Pages
 public/
   index.html           o playground
   editor.js            realce ao vivo, numeração, Executar
   realce.js            regras de realce (navegador e Node)
   dados-exemplos.js    (gerado) exemplos do menu
-  estilo.css           tema escuro com contraste AA
+  estilo.css           tema claro e escuro, baseado no design system do ofs-libs, com contraste AA
 exemplos/              27 programas .ofs de console + 1 biblioteca anexada
 exemplos-html/         (gerado) uma página estática por exemplo + índice
 tests/mock-ofs.js      mock do compilador para os testes
