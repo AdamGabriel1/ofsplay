@@ -56,3 +56,11 @@ Mesmo assim, leia o que o seu container não isola: o código roda com
 o `ofs` instalado na imagem, e o Ofsplay não audita o programa OFS
 recebido — um compilador que executa código nativo precisa de
 confiança no próprio pipeline.
+
+
+## Modo navegador (WASM)
+
+Sem servidor local, o Executar roda o interpretador WASM no navegador (ver
+`wasm/README.md`). Limites: 5 s, 64 KB de saída, 128 MB de memória. O sandbox
+é o próprio navegador: o programa não acessa arquivos nem rede. Não há
+`fork`, `system`, `dlopen`, `quartz` nem `extern vein` nesse modo.

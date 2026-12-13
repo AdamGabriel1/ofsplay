@@ -28,6 +28,13 @@ Conteúdo de terceiros incluído neste repositório:
 
 3. Nenhum código da biblioteca padrão (stdlib) do OFS foi copiado.
 
+4. pasta wasm/ — wasm/ofscc/*.ofs (interpreter.ofs, reporter.ofs,
+   helpers_wasm.ofs, interp_stubs.ofs) e wasm/driver.ofs são MODIFICAÇÕES
+   de fontes do compilador OFS do upstream v3.0.13, sob Apache-2.0. Elas
+   são sobrepostas sobre uma cópia da pasta ofs/ do upstream no build
+   (wasm/build.sh); a pasta ofs/ não é copiada para este repositório.
+   wasm/runtime/ é código novo deste projeto.
+
 O Ofsplay não envia dados do usuário para serviços externos: o backend
 roda na própria máquina, chama o binário ofs instalado pelo usuário e
 não faz chamadas de rede — nem em produção, nem nos testes.

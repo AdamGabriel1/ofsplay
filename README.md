@@ -19,7 +19,8 @@ O nome do produto é **Ofsplay**; "OFS" é apenas o nome da linguagem
 * **Modo somente-HTML**: cada exemplo também tem uma página estática
   realçada em `exemplos-html/` que abre direto no navegador
   (`file://`), sem servidor;
-* Botão *Executar* que envia o código ao backend;
+* Botão *Executar* que envia o código ao backend, ou roda no navegador
+  (WASM) quando não há backend;
 * Acessível por teclado, contraste WCAG 2.1 AA e layout que funciona em
   celular.
 
@@ -53,20 +54,32 @@ O backend grava o código recebido num diretório temporário, roda
 **64 KB**, e apaga o diretório no fim. O que isso significa de
 segurança — e o que não significa — está em `LIMITES.md`.
 
-## GitHub Pages
+## Executar no navegador (GitHub Pages)
 
-O playground também roda como site estático em
-`https://adamgabriel1.github.io/ofsplay/`. O workflow
-`.github/workflows/pages.yml` roda `node montar-site.js` e publica a pasta
-`_site/` a cada push na `main`.
+O playground publicado em `https://adamgabriel1.github.io/ofsplay/` roda o
+código **no próprio navegador**. O interpretador da linguagem OFS foi compilado
+para WebAssembly (`public/interp/ofs-interp.wasm`) e executa dentro de um
+worker (`public/ofs-worker.js`), com o mesmo limite de 5 segundos e 64 KB de
+saída do servidor local.
 
-Limite: o compilador `ofs` é um programa nativo (usa LLVM e `clang`), então
-não roda no navegador nem no Pages. No site publicado você pode ler, editar
-e navegar pelos exemplos, mas o botão *Executar* fica desativado. Para
-executar, rode `node servidor.js` na sua máquina.
+O botão *Executar* escolhe o caminho sozinho:
+
+* com `node servidor.js` rodando, usa o compilador `ofs` nativo;
+* sem servidor (Pages, ou o HTML aberto por hospedagem estática), usa o
+  interpretador WASM e mostra `navegador (WASM)` no estado.
+
+Diferenças do modo WASM: ele interpreta (não gera binário), não tem as
+funções que dependem de sistema operacional (`fork`, `system`, `dlopen`,
+arquivos, processos — respondem `nao suportado no playground`), nem
+`quartz` (assembly inline), `extern vein` (FFI) e `attach {magma}`. Esses
+programas são rejeitados antes de rodar, com a linha do erro. Arquivos
+`file://` não carregam o módulo: use o servidor local ou a versão publicada.
 
 Para montar o site localmente: `node montar-site.js`, depois sirva a pasta
 `_site/` com qualquer servidor estático.
+
+Para reconstruir o interpretador WASM (a partir da pasta `ofs/` do
+compilador OFS e do LLVM 23): veja `wasm/README.md`.
 
 ## Como testar
 
@@ -111,6 +124,7 @@ servidor.js            backend: arquivos estáticos + POST /api/executar
 servidor.teste.js      testes (node:test; sem internet)
 gerar-exemplos.js      gera dados-exemplos.js e exemplos-html/
 montar-site.js         monta _site/ para o GitHub Pages
+wasm/                  interpretador OFS em WebAssembly: fontes, build e testes
 .github/workflows/     publicação no GitHub Pages
 public/
   index.html           o playground

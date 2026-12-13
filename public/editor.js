@@ -2,9 +2,9 @@
  * Ofsplay — editor ao vivo: realce, numeração de linhas e Executar.
  *
  * Sem dependências: realce.js (regras de cor), dados-exemplos.js
- * (gerado por gerar-exemplos.js) e este arquivo. Se o backend não
- * está no ar, os exemplos continuam navegáveis pelo modo somente-HTML
- * (pasta exemplos-html/) e o Executar avisa o que aconteceu.
+ * (gerado por gerar-exemplos.js) e este arquivo. O Executar usa o
+ * servidor local quando ele existe; sem ele (GitHub Pages), roda o
+ * interpretador OFS em WebAssembly no navegador (runner.js).
  */
 (function () {
   "use strict";
@@ -118,6 +118,47 @@
     estado.className = "estado" + (classe ? " " + classe : "");
   }
 
+  // Sem servidor (GitHub Pages), o Executar roda o interpretador WASM no navegador.
+  var SEM_BACKEND = { semBackend: true };
+  var runnerPromise = null;
+
+  function carregarRunner() {
+    if (!runnerPromise) {
+      runnerPromise = import("./runner.js").then(function (m) {
+        return m.criarRunner("interp/ofs-interp.wasm");
+      });
+      // se o carregamento falhar, a próxima tentativa refaz
+      runnerPromise.catch(function () { runnerPromise = null; });
+    }
+    return runnerPromise;
+  }
+
+  function mostrarResultado(r, origem) {
+    saida.textContent = r.saida || "(sem saída)";
+    var avisos = [];
+    if (r.porTempo) avisos.push("passou do tempo");
+    if (r.truncado) avisos.push("saída truncada em 64 KB");
+    var base = "código " + (r.codigo === null ? "—" : r.codigo) +
+      " · " + r.duracaoMs + " ms · " + origem +
+      (avisos.length ? " · " + avisos.join(" · ") : "");
+    if (r.erros) {
+      erros.textContent = r.erros;
+      erros.hidden = false;
+      tituloErros.hidden = false;
+    }
+    definirEstado(base, r.codigo === 0 && !avisos.length ? "ok" : "aviso");
+  }
+
+  function executarNoNavegador() {
+    definirEstado("executando no navegador…", "");
+    return carregarRunner()
+      .then(function (run) { return run.executar(area.value); })
+      .then(function (r) { mostrarResultado(r, "navegador (WASM)"); })
+      .catch(function (e) {
+        definirEstado("não consegui executar no navegador (" + e.message + ").", "erro");
+      });
+  }
+
   function executar() {
     if (botao.disabled) return;
     botao.disabled = true;
@@ -134,31 +175,21 @@
     })
       .then(function (resp) {
         if (resp.status === 502 || resp.status === 500) {
-          return resp.json().then(function (j) { throw new Error(j.erro || "erro do servidor"); });
+          return resp.json().then(function (j) {
+            throw Object.assign(new Error(j.erro || "erro do servidor"), { servidor: true });
+          });
         }
+        // host estático (GitHub Pages): não aceita POST
+        if (!resp.ok) throw SEM_BACKEND;
         return resp.json();
       })
-      .then(function (r) {
-        saida.textContent = r.saida || "(sem saída)";
-        var avisos = [];
-        if (r.porTempo) avisos.push("passou do tempo");
-        if (r.truncado) avisos.push("saída truncada em 64 KB");
-        var base = "código " + (r.codigo === null ? "—" : r.codigo) +
-          " · " + r.duracaoMs + " ms" +
-          (avisos.length ? " · " + avisos.join(" · ") : "");
-        if (r.erros) {
-          erros.textContent = r.erros;
-          erros.hidden = false;
-          tituloErros.hidden = false;
-        }
-        definirEstado(base, r.codigo === 0 && !avisos.length ? "ok" : "aviso");
-      })
+      .then(function (r) { mostrarResultado(r, "servidor local"); })
       .catch(function (e) {
-        definirEstado(
-          "não consegui falar com o backend (" + e.message +
-          "). Sem servidor, os exemplos continuam em exemplos-html/.",
-          "erro"
-        );
+        if (e && e.servidor) {
+          definirEstado("erro do servidor (" + e.message + ").", "erro");
+          return;
+        }
+        return executarNoNavegador();
       })
       .finally(function () { botao.disabled = false; });
   }
@@ -173,12 +204,6 @@
   });
 
   montarLista();
-  // GitHub Pages é estático: não há compilador nem /api/executar.
-  if (/(^|\.)github\.io$/.test(window.location.hostname)) {
-    botao.disabled = true;
-    botao.title = "Precisa do servidor local";
-    definirEstado("Executar precisa do servidor local (node servidor.js). Aqui você navega pelos exemplos e pelo editor.", "aviso");
-  }
 
   renderizar();
 })();
