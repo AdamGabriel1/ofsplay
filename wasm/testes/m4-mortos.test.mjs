@@ -11,7 +11,7 @@ const mortos = [
 ];
 
 for (const { arq, linha, termo } of mortos) {
-  test(`${arq}: rejeitado na linha ${linha} sem executar`, async () => {
+  test(`${arq}: rejeitado ${linha === null ? "sem linha definida" : `na linha ${linha}`} sem executar`, async () => {
     const r = await executar(lerWasm(), readFileSync(join(RAIZ, arq), 'utf8'));
     assert.notEqual(r.codigo, 0);
     assert.equal(r.stdout, '', 'nao pode imprimir nada antes de rejeitar');

@@ -1,5 +1,6 @@
 // Teste do worker com o mock: roda worker-ofs.js num contexto vm
 // (self/fetch simulados) e confere o contrato de /api/executar.
+import { test } from "node:test";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
@@ -40,8 +41,7 @@ async function executar(w, codigo) {
   return p;
 }
 
-// 1. eco: programa vai pela memória linear e a saída volta
-{
+test("eco: programa vai pela memória linear e a saída volta", async () => {
   const w = subirWorker();
   const p = w.esperar();
   w.enviar({ tipo: "carregar", url: WASM_TESTE });
@@ -53,10 +53,9 @@ afirma(m.tipo === "fim" && m.id === 1, "fim com id da execução");
   afirma(r.saida === saidaEsperada("ola, mundo"), "saída ecoa o programa pela memória linear");
   afirma(r.codigo === 0 && r.erros === "" && r.truncado === false && r.porTempo === false, "codigo 0, erros vazio, sem corte");
   afirma(typeof r.duracaoMs === "number", "duracaoMs numérico");
-}
+});
 
-// 2. erro de compilação vira `erros`, codigo null
-{
+test("erro de compilação vira `erros`, codigo null", async () => {
   const w = subirWorker();
   const p = w.esperar();
   w.enviar({ tipo: "carregar", url: WASM_TESTE });
@@ -64,15 +63,13 @@ afirma(m.tipo === "fim" && m.id === 1, "fim com id da execução");
   const r = (await executar(w, "!x")).resultado;
   afirma(REAL ? /ERRO SINTATICO/.test(r.erros) : r.erros === "linha 1: erro de sintaxe\n", "erro de compilação em erros");
   afirma(r.codigo === null && r.saida === "", "codigo null e saída vazia na compilação");
-}
+});
 
-// 3. wasm sem ofs_run: falha explícita
-{
+test("wasm sem ofs_run: falha explícita", async () => {
   const w = subirWorker();
   const p = w.esperar();
   w.enviar({ tipo: "carregar", url: "../../viabilidade/hello.wasm" });
   await p.catch(() => {});
   const m = await executar(w, "x");
   afirma(m.tipo === "falha" && /ofs_run/.test(m.erro), "wasm sem ofs_run gera falha");
-}
-console.log("todos passaram");
+});

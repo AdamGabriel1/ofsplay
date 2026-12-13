@@ -4,7 +4,8 @@
  * Build (o .wasm versionado sai daqui):
  *   clang --target=wasm32 -O2 -fno-builtin -nostdlib -Wl,--no-entry -Wl,--allow-undefined \
  *     -Wl,--export=ofs_run -Wl,--export=ofs_alloc -Wl,--export=ofs_erro \
- *     -o ofs_run_mock.wasm ofs_run_mock.c */
+ *     -Wl,--strip-all -o ofs_run_mock.wasm ofs_run_mock.c
+ * --strip-all torna o build reproduzivel (sem ele o linker grava um nome temporario aleatorio). */
 extern void js_write(const char *p, unsigned long long n);
 extern void js_write_err(const char *p, unsigned long long n);
 

@@ -2,7 +2,8 @@
 # Gera a saida de referencia (.out stdout, .code exit code) com o ofs nativo.
 # Uso: gerar-esperado.sh [arquivo.ofs ...]   (sem args: exemplos puros, classe A)
 set -u
-EXEMPLOS=${OFSPLAY_EXEMPLOS:-../../exemplos}
+# caminho absoluto: o script faz cd para EXEMPLOS e os argumentos relativos quebrariam
+EXEMPLOS="$(cd "${OFSPLAY_EXEMPLOS:-$(dirname "$0")/../../exemplos}" && pwd)"
 DIR="$(cd "$(dirname "$0")" && pwd)/esperados"
 CLASSE_A="baremetal_minimal calculator collections factorial fizzbuzz hello monolith_advanced pointers recursion small_ints structs type_cast variables while_loop"
 
@@ -13,6 +14,7 @@ fi
 mkdir -p "$DIR"
 falhas=0
 for arq in "$@"; do
+  arq="$(cd "$(dirname "$arq")" && pwd)/$(basename "$arq")"
   nome="$(basename "$arq" .ofs)"
   # roda de dentro de exemplos/ para que attach/extern relativos resolvam
   out="$(cd "$EXEMPLOS" && timeout 20 ofs run "$arq" 2>/dev/null)"

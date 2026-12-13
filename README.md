@@ -178,7 +178,7 @@ Testes (rodar na raiz deste repositório):
 
 ```
 node --test wasm/testes/              # paridade wasm x ofs nativo (49 testes)
-node wasm/cliente/teste/ofs_run.teste.mjs   # worker com o mock de interpretador
+node --test wasm/cliente/teste/   # worker com o mock de interpretador
 ```
 
 - `wasm/testes/gerar-esperado.sh` usa os exemplos de `exemplos/`. Para outro caminho, defina `OFSPLAY_EXEMPLOS`.
