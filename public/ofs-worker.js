@@ -10,6 +10,7 @@
 const LIMITE_BYTES = 64 * 1024; // mesmo teto do servidor (stdout + stderr somados)
 
 let modulo = null;
+let biblioteca = {}; // caminho virtual -> texto (public/interp/biblioteca.json)
 
 class Cortado extends Error {}
 class Saida extends Error {
@@ -20,6 +21,23 @@ async function carregar(url) {
   const r = await fetch(url);
   if (!r.ok) throw new Error(`HTTP ${r.status} ao buscar o wasm`);
   modulo = await WebAssembly.compile(await r.arrayBuffer());
+  // biblioteca dos exemplos (stdlib e attach locais), ao lado do wasm
+  const b = await fetch(url.replace(/[^/]*$/, "biblioteca.json"));
+  biblioteca = b.ok ? await b.json() : {};
+}
+
+// Coloca a biblioteca no sistema virtual do interpretador (ofs_vfs_put).
+function carregarBiblioteca(x) {
+  const enc = new TextEncoder();
+  for (const [nome, texto] of Object.entries(biblioteca)) {
+    const n = enc.encode(nome);
+    const d = enc.encode(texto);
+    const pn = Number(x.ofs_alloc(BigInt(n.length + 1)));
+    new Uint8Array(x.memory.buffer, pn, n.length + 1).set([...n, 0]);
+    const pd = Number(x.ofs_alloc(BigInt(d.length + 1)));
+    new Uint8Array(x.memory.buffer, pd, d.length).set(d);
+    x.ofs_vfs_put(pn, pd, BigInt(d.length));
+  }
 }
 
 // Lê a string C apontada por ptr, sem passar do teto de bytes.
@@ -68,6 +86,7 @@ function rodar(id, fonte) {
     throw new Error("o .wasm não exporta ofs_run e ofs_alloc");
   }
   mem = x.memory;
+  carregarBiblioteca(x);
 
   let codigo = null;
   let falha = "";

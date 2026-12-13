@@ -17,6 +17,10 @@ export function lerWasm() {
   return readFileSync(WASM);
 }
 
+function biblioteca() {
+  return JSON.parse(readFileSync(join(RAIZ, '..', '..', 'public', 'interp', 'biblioteca.json'), 'utf8'));
+}
+
 class Saida extends Error {
   constructor(codigo) { super(`js_exit(${codigo})`); this.codigo = codigo; }
 }
@@ -51,6 +55,17 @@ export async function executar(bytes, fonte, { modo } = {}) {
   memoria = env.memory ?? x.memory;
   for (const f of ['ofs_alloc', 'ofs_run']) {
     if (typeof x[f] !== 'function') throw new Error(`contrato: export ${f} ausente`);
+  }
+
+  // biblioteca dos exemplos no sistema virtual (como o worker da pagina)
+  const enc = new TextEncoder();
+  for (const [nome, texto] of Object.entries(biblioteca())) {
+    const n = enc.encode(nome); const d = enc.encode(texto);
+    const pn = Number(x.ofs_alloc(BigInt(n.length + 1)));
+    new Uint8Array(memoria.buffer, pn, n.length + 1).set([...n, 0]);
+    const pd = Number(x.ofs_alloc(BigInt(d.length + 1)));
+    new Uint8Array(memoria.buffer, pd, d.length).set(d);
+    x.ofs_vfs_put(pn, pd, BigInt(d.length));
   }
 
   const b = new TextEncoder().encode(fonte);

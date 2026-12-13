@@ -52,7 +52,19 @@ size_t strlen(const char *s) {
     return n;
 }
 
-static size_t slen(const char *s) { return s ? strlen(s) : 0; }
+/* shortcut: cache de um unico (ponteiro, tamanho) para evitar strlen por caractere
+ * (o interpretador faz char_at em laco, o que era quadratico). A entrada so vale se
+ * s[n]==0 e s[n-1]!=0; ofs_alloc zera o bloco, entao reuso de memoria cai na checagem.
+ * Upgrade: guardar o tamanho no cabecalho da string. */
+static const char *slen_p;
+static size_t slen_n;
+static size_t slen(const char *s) {
+    if (!s) return 0;
+    if (s == slen_p && (slen_n == 0 || s[slen_n - 1]) && !s[slen_n]) return slen_n;
+    slen_p = s;
+    slen_n = strlen(s);
+    return slen_n;
+}
 
 /* ---------- alocação ----------
  * Cada bloco tem cabeçalho de 8 bytes: classe nos bits baixos (payload = 2^classe,
@@ -75,6 +87,7 @@ void *ofs_alloc(i64 size) {
         void *p = free_list[c];
         free_list[c] = *(void **)p;
         *((uint64_t *)p - 1) = c | MAGIC_VIVO;
+        memset(p, 0, (size_t)1 << c);
         return p;
     }
     size_t total = 8 + ((size_t)1 << c);
@@ -87,6 +100,7 @@ void *ofs_alloc(i64 size) {
     unsigned char *blk = heap_top;
     heap_top += total;
     *(uint64_t *)blk = c | MAGIC_VIVO;
+    memset(blk + 8, 0, (size_t)1 << c); /* o read_file nao termina o buffer com NUL */
     return blk + 8;
 }
 

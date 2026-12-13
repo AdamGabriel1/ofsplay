@@ -28,7 +28,11 @@ function subirWorker() {
     self,
     fetch: async (url) => {
       const dados = fs.readFileSync(path.resolve(PUBLIC, url));
-      return { ok: true, arrayBuffer: async () => dados.buffer.slice(dados.byteOffset, dados.byteOffset + dados.length) };
+      return {
+        ok: true,
+        arrayBuffer: async () => dados.buffer.slice(dados.byteOffset, dados.byteOffset + dados.length),
+        json: async () => JSON.parse(dados.toString("utf8")),
+      };
     },
     TextEncoder, TextDecoder, WebAssembly, performance,
   });

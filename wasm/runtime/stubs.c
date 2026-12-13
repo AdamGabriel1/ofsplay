@@ -13,6 +13,14 @@ IMPORT("js_exit") void js_exit(int32_t code);
 IMPORT("agora") double agora(void); /* segundos desde a época, dado pelo host */
 
 size_t strlen(const char *s); /* definida em runtime.c */
+void *ofs_alloc(long long size);
+void ofs_free(void *p);
+size_t strlen(const char *s);
+void *memcpy(void *d, const void *s, long long n);
+static int strcmp(const char *a, const char *b) {
+    while (*a && *a == *b) { a++; b++; }
+    return (unsigned char)*a - (unsigned char)*b;
+}
 
 typedef int64_t i64;
 struct timespec_wasm { i64 tv_sec; int32_t tv_nsec; };
@@ -54,16 +62,133 @@ long long remove(const char *p) { (void)p; nao_suportado("remove"); return -1; }
 char *getcwd(char *buf, size_t n) { (void)buf; (void)n; nao_suportado("getcwd"); return 0; }
 
 /* Arquivos: só o caminho permitido pelo playground usa estas funções; aqui tudo falha. */
-void *fopen(const char *p, const char *m) { (void)p; (void)m; nao_suportado("fopen"); return 0; }
-long long fread(void *b, long long s, long long n, void *f) { (void)b; (void)s; (void)n; (void)f; nao_suportado("fread"); return 0; }
+/* ---- sistema de arquivos virtual: o navegador carrega a biblioteca (ofs_vfs_put).
+ * Caminhos sao normalizados como absolutos: "../x" e "x" viram "/x". So leitura. */
+typedef struct vfile { char *nome; unsigned char *dados; long long n; struct vfile *prox; } vfile;
+typedef struct { vfile *f; long long pos; } vhandle;
+static vfile *vfs_head;
+
+static void norm_caminho(const char *p, char *out, unsigned long cap) {
+    unsigned long starts[64], lens[64]; unsigned nseg = 0;
+    unsigned long i = 0;
+    while (p[i]) {
+        while (p[i] == '/') i++;
+        if (!p[i]) break;
+        unsigned long s0 = i;
+        while (p[i] && p[i] != '/') i++;
+        unsigned long l = i - s0;
+        if (l == 1 && p[s0] == '.') continue;
+        if (l == 2 && p[s0] == '.' && p[s0 + 1] == '.') { if (nseg) nseg--; continue; }
+        if (nseg < 64) { starts[nseg] = s0; lens[nseg] = l; nseg++; }
+    }
+    unsigned long o = 0;
+    for (unsigned k = 0; k < nseg; k++) {
+        if (o + lens[k] + 2 > cap) break;
+        out[o++] = '/';
+        for (unsigned long j = 0; j < lens[k]; j++) out[o++] = p[starts[k] + j];
+    }
+    if (o == 0) out[o++] = '/';
+    out[o] = 0;
+}
+
+void ofs_vfs_put(const char *nome, const char *dados, long long n) {
+    char cam[1024];
+    norm_caminho(nome, cam, sizeof cam);
+    vfile *f = ofs_alloc(sizeof(vfile));
+    f->nome = ofs_alloc((long long)strlen(cam) + 1);
+    memcpy(f->nome, cam, strlen(cam) + 1);
+    f->dados = ofs_alloc(n + 1);
+    memcpy(f->dados, dados, (size_t)n);
+    f->n = n;
+    f->prox = vfs_head;
+    vfs_head = f;
+}
+
+static vfile *vfs_busca(const char *p) {
+    char cam[1024];
+    norm_caminho(p, cam, sizeof cam);
+    for (vfile *f = vfs_head; f; f = f->prox) if (strcmp(f->nome, cam) == 0) return f;
+    return 0;
+}
+
+void *fopen(const char *p, const char *m) {
+    if (m[0] != 'r') { nao_suportado("fopen (escrita)"); return 0; }
+    vfile *f = vfs_busca(p);
+    if (!f) return 0;
+    vhandle *h = ofs_alloc(sizeof(vhandle));
+    h->f = f; h->pos = 0;
+    return h;
+}
+long long fread(void *b, long long s, long long n, void *f) {
+    vhandle *h = f;
+    long long want = s * n, left = h->f->n - h->pos;
+    if (want > left) want = left;
+    if (want <= 0) return 0;
+    memcpy(b, h->f->dados + h->pos, (size_t)want);
+    h->pos += want;
+    return want / s;
+}
 long long fwrite(const void *b, long long s, long long n, void *f) { (void)b; (void)s; (void)n; (void)f; nao_suportado("fwrite"); return 0; }
-int fclose(void *f) { (void)f; nao_suportado("fclose"); return -1; }
-int fseek(void *f, long off, int wh) { (void)f; (void)off; (void)wh; nao_suportado("fseek"); return -1; }
-long long ftell(void *f) { (void)f; nao_suportado("ftell"); return -1; }
+int fclose(void *f) { (void)f; return 0; }
+int fseek(void *f, long long off, long long wh) {
+    vhandle *h = f;
+    long long base = wh == 0 ? 0 : wh == 1 ? h->pos : h->f->n;
+    if (base + off < 0 || base + off > h->f->n) return -1;
+    h->pos = base + off;
+    return 0;
+}
+long long ftell(void *f) { return ((vhandle *)f)->pos; }
+
+/* pow/sqrt sem libm: sqrt e o instrucao do wasm; pow por log/exp proprios */
+static double ln_(double x) {
+    /* ln(x) = k*ln2 + ln(m), m em [0.7, 1.4) */
+    int k = 0;
+    while (x > 1.4) { x /= 2; k++; }
+    while (x < 0.7) { x *= 2; k--; }
+    double y = (x - 1) / (x + 1), y2 = y * y, t = y, s = 0;
+    for (int i = 1; i < 80; i += 2) { s += t / i; t *= y2; }
+    return 2 * s + k * 0.69314718055994530942;
+}
+static double exp_(double x) {
+    int k = 0;
+    while (x > 0.5) { x -= 0.69314718055994530942; k++; }
+    while (x < -0.5) { x += 0.69314718055994530942; k--; }
+    double t = 1, s = 1;
+    for (int i = 1; i < 30; i++) { t *= x / i; s += t; }
+    while (k > 0) { s *= 2; k--; }
+    while (k < 0) { s /= 2; k++; }
+    return s;
+}
+double m_pow(double b, double e) {
+    if (e == 0) return 1;
+    if (b == 0) return e > 0 ? 0 : 1.0 / 0.0;
+    long long ie = (long long)e;
+    if ((double)ie == e && ie > -1024 && ie < 1024) {
+        double r = 1, x = b;
+        long long n = ie < 0 ? -ie : ie;
+        while (n) { if (n & 1) r *= x; x *= x; n >>= 1; }
+        return ie < 0 ? 1 / r : r;
+    }
+    if (b < 0) return 0.0 / 0.0;
+    return exp_(e * ln_(b));
+}
+double m_sqrt(double x) { return __builtin_sqrt(x); }
+/* ponteiros do interpretador: enderecos como inteiros (*stone no OFS) */
+long long ofs_alloc_addr(long long n) { return (long long)(unsigned long)ofs_alloc(n); }
+void ofs_free_addr(long long p) { ofs_free((void *)(unsigned long)p); }
+long long ofs_strlen_addr(long long p) { return (long long)strlen((const char *)(unsigned long)p); }
+/* reset de cor do ofs_echo_color (ESC [ 0 m) */
+const char *ofs_wasm_reset(void) { return "\x1b[0m"; }
 int fputs(const char *s, void *f) { (void)s; (void)f; nao_suportado("fputs"); return -1; }
 
 /* ---------- ambiente e tempo (mínimo permitido) ---------- */
-char *getenv(const char *nome) { (void)nome; static char vazio[1]; return vazio; }
+/* variaveis que o compilador le no playground; o resto e vazio */
+char *getenv(const char *nome) {
+    if (strcmp(nome, "OFS_STDLIB_PATH") == 0) return "/stdlib";
+    if (strcmp(nome, "OFS_HOST_OS") == 0) return "Linux";
+    static char vazio[1];
+    return vazio;
+}
 
 int clock_gettime(int clk, void *ts) {
     (void)clk;

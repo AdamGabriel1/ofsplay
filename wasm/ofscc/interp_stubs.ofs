@@ -171,7 +171,8 @@ vein ilg_cabi_plan(decl: stone) -> obsidian { ilg_nao_suportado("llvmgen.cabi_pl
 vein ilg_cabi_ptype(decl: stone, j: stone) -> obsidian { ilg_nao_suportado("llvmgen.cabi_ptype"); return ""; }
 vein ilg_ffi_sig(nargs: stone, fmask: stone, retf: stone, vfixed: stone) -> stone { ilg_nao_suportado("llvmgen.ffi_sig"); return 0; }
 vein ilg_ffi_sig_supported(nargs: stone, fmask: stone, retf: stone, vfixed: stone) -> bool { ilg_nao_suportado("llvmgen.ffi_sig_supported"); return false; }
-vein ilg_variadic_fixed_count(name: obsidian) -> stone { ilg_nao_suportado("llvmgen.variadic_fixed_count"); return 0; }
+// como o nativo para funcoes que nao sao variadicas em C (-1); so FFI usa o valor
+vein ilg_variadic_fixed_count(name: obsidian) -> stone { return -1; }
 vein ilg_hy_fn_count() -> stone { ilg_nao_suportado("llvmgen.hy_fn_count"); return 0; }
 vein ilg_hy_fn_name(i: stone) -> obsidian { ilg_nao_suportado("llvmgen.hy_fn_name"); return ""; }
 vein ilg_hy_fn_node(i: stone) -> stone { ilg_nao_suportado("llvmgen.hy_fn_node"); return 0; }
@@ -185,6 +186,16 @@ vein ilg_osr_decl_type(did: stone) -> obsidian { ilg_nao_suportado("llvmgen.osr_
 vein ilg_set_target(target: obsidian) -> void { ilg_nao_suportado("llvmgen.set_target"); }
 
 // ── dlopen/dlsym (wasm32 nao tem carregamento dinamico) ───────────────────
+
+// ── externs no wasm: implementadas aqui, sem FFI ─────────────────────────
+// Matematica em runtime/stubs.c (sem libm). Demais: string, ambiente e
+// tempo. Extern fora desta lista falha na chamada, com o nome.
+extern vein m_pow(a: crystal, b: crystal) -> crystal
+extern vein m_sqrt(a: crystal) -> crystal
+extern vein ofs_wasm_reset() -> obsidian
+extern vein ofs_alloc_addr(n: stone) -> stone
+extern vein ofs_free_addr(p: stone) -> void
+extern vein ofs_strlen_addr(p: stone) -> stone
 
 vein wasm_dlsym(h: stone, name: obsidian) -> stone { return 0; }
 vein wasm_dlopen(path: obsidian, flags: stone) -> stone { return 0; }

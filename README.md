@@ -68,12 +68,14 @@ O botão *Executar* escolhe o caminho sozinho:
 * sem servidor (Pages, ou o HTML aberto por hospedagem estática), usa o
   interpretador WASM e mostra `navegador (WASM)` no estado.
 
-Diferenças do modo WASM: ele interpreta (não gera binário), não tem as
+Diferenças do modo WASM: ele interpreta (não gera binário) e não tem as
 funções que dependem de sistema operacional (`fork`, `system`, `dlopen`,
-arquivos, processos — respondem `nao suportado no playground`), nem
-`quartz` (assembly inline), `extern vein` (FFI) e `attach {magma}`. Esses
-programas são rejeitados antes de rodar, com a linha do erro. Arquivos
-`file://` não carregam o módulo: use o servidor local ou a versão publicada.
+processos — respondem `nao suportado no playground`). `quartz` (assembly
+inline) é rejeitado antes de rodar, com a linha do erro. `extern vein` só
+funciona para as externs que o playground implementa (lista em
+`wasm/README.md`). Os 28 exemplos de `exemplos/` dão a mesma saída que o
+`ofs run` nativo. Arquivos `file://` não carregam o módulo: use o servidor
+local ou a versão publicada.
 
 Para montar o site localmente: `node montar-site.js`, depois sirva a pasta
 `_site/` com qualquer servidor estático.

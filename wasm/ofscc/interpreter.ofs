@@ -3469,9 +3469,7 @@ namespace interpreter {
 
     // sym vazio: o do `bind` (type_str do no) ou o proprio nome
     vein register_extern(name: obsidian, node_id: stone, sym_in: obsidian) -> void {
-        if (WASM_BUILD) {
-            fault_runtime_error("linha " + ofs_stone_to_obsidian(node_line_of(node_id)) + ": extern vein '" + name + "' nao suportado em wasm32 (FFI exige dlopen/dlsym)");
-        }
+        // o registro so guarda metadados; no wasm a chamada usa wasm_call_extern
         forge sym: obsidian = sym_in;
         if (ofs_str_len(sym) == 0) { sym = ntype(node_id); }
         if (ofs_str_len(sym) == 0) { sym = name; }
@@ -3699,7 +3697,60 @@ namespace interpreter {
     }
 
     // resultado -> registradores
+    // inteiro decimal com sinal (o playground so precisa disso)
+    vein wasm_str_to_int(t: obsidian) -> stone {
+        forge i = 0;
+        forge neg = false;
+        forge n = ofs_str_len(t);
+        if (n > 0 && ofs_str_char_at(t, 0) == 45) { neg = true; i = 1; }
+        if (n > 0 && ofs_str_char_at(t, 0) == 43) { i = 1; }
+        forge v: stone = 0;
+        while (i < n) {
+            forge c = ofs_str_char_at(t, i);
+            if (c < 48 || c > 57) { break; }
+            v = v * 10 + (c - 48);
+            i++;
+        }
+        if (neg) { return -v; }
+        return v;
+    }
+
+    vein wasm_call_extern(ei: stone, num_args: stone, b: stone) -> void {
+        forge nome: obsidian = ext_sym(ei);
+        if (ofs_str_eq(nome, "ofs_pow")) { r_float(m_pow(arg_num(b), arg_num(b + 1))); return; }
+        if (ofs_str_eq(nome, "ofs_sqrt")) { r_float(m_sqrt(arg_num(b))); return; }
+        if (ofs_str_eq(nome, "ofs_str_len")) { r_int(ofs_str_len(arg_s(b))); return; }
+        if (ofs_str_eq(nome, "ofs_str_concat")) { r_string(arg_s(b) + arg_s(b + 1)); return; }
+        if (ofs_str_eq(nome, "ofs_str_contains")) { r_bool(ofs_str_contains(arg_s(b), arg_s(b + 1))); return; }
+        if (ofs_str_eq(nome, "ofs_stone_to_obsidian")) { r_string(ofs_stone_to_obsidian(arg_i(b))); return; }
+        if (ofs_str_eq(nome, "usleep")) { r_int(0); return; }
+        if (ofs_str_eq(nome, "getenv")) { r_string(_env(arg_s(b))); return; }
+        if (ofs_str_eq(nome, "strlen")) {
+            if (arg_kind(b) == VAL_INT) { r_int(ofs_strlen_addr(arg_i(b))); return; }
+            r_int(ofs_str_len(arg_s(b))); return;
+        }
+        // memoria crua do interpretador (bedrock): enderecos como inteiros
+        if (ofs_str_eq(nome, "ofs_alloc")) { r_int(ofs_alloc_addr(arg_i(b))); return; }
+        if (ofs_str_eq(nome, "ofs_free")) { ofs_free_addr(arg_i(b)); r_void(); return; }
+        // magma/fs: sem arquivos no playground, xen_open responde "nao existe" (-1)
+        if (ofs_str_eq(nome, "xen_open")) { r_int(-1); return; }
+        // puts: texto com quebra de linha (como o nativo); opendir: pasta inexistente (nulo)
+        if (ofs_str_eq(nome, "puts")) { echo(arg_s(b)); r_int(1); return; }
+        if (ofs_str_eq(nome, "opendir")) { r_int(0); return; }
+        // cor: ansi + texto + reset (ESC[0m), com quebra de linha, como o nativo
+        if (ofs_str_eq(nome, "ofs_echo_color")) { echo(arg_s(b) + arg_s(b + 1) + ofs_wasm_reset()); r_void(); return; }
+        // echo sem quebra de linha (prompts do io)
+        if (ofs_str_eq(nome, "echo_obsidian_nn")) { forge t: obsidian = arg_s(b); write(1, t, ofs_str_len(t)); r_void(); return; }
+        // entrada: o playground nao tem stdin, entao o fim de arquivo ja esta ativo
+        if (ofs_str_eq(nome, "ofs_input_eof")) { r_int(1); return; }
+        if (ofs_str_eq(nome, "ofs_read_line")) { r_string(""); return; }
+        if (ofs_str_eq(nome, "ofs_obsidian_to_stone")) { r_int(wasm_str_to_int(arg_s(b))); return; }
+        fault_runtime_error("extern '" + nome + "' nao suportado no playground");
+    }
+
     vein call_extern(ei: stone, num_args: stone, arg_base: stone) -> void {
+        // wasm: externs sao implementadas em interp_stubs.ofs (sem FFI)
+        if (WASM_BUILD) { wasm_call_extern(ei, num_args, arg_base); return; }
         // ofs fossil: chamada que vem do mundo de fora (gravada/reproduzida)
         if (_fs_mode != 0) { fs_extern_enter(ei, num_args, arg_base); }
         forge addr = ffi_resolve(ei);
@@ -4649,7 +4700,6 @@ namespace interpreter {
         forge k = nk(id);
         forge ln: obsidian = ofs_stone_to_obsidian(node_line_of(id));
         if (k == NK_QUARTZ) { wasm_reject("linha " + ln + ": quartz (assembly inline) nao suportado no playground"); }
-        if (k == NK_EXTERN_VN) { wasm_reject("linha " + ln + ": extern vein '" + ntype(id) + "' nao suportado no playground (FFI exige dlopen/dlsym)"); }
         if (k == NK_ATTACH) { wasm_reject("linha " + ln + ": attach nao suportado no playground (magma e arquivos nao existem aqui)"); }
         wasm_dead_scan(nc0(id));
         wasm_dead_scan(nc1(id));

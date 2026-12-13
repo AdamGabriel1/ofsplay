@@ -209,6 +209,8 @@ vein hdr_claim_bit(w: obsidian) -> stone {
     return 0;
 }
 
+vein attach_error_count() -> stone { return _attach_errors; }
+
 vein hdr_error(path: obsidian, file_line: stone, msg: obsidian, hint: obsidian) -> void {
     _attach_errors++;
     diag_emit("ERRO DE ESTRATO", path + ":" + ofs_stone_to_obsidian(file_line), path, file_line, 0, LEVEL_FAULT, msg, "", hint, false);

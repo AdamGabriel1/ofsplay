@@ -32,7 +32,7 @@ llc -mtriple=wasm32-unknown-unknown -filetype=obj -O1 "$SAIDA/pos.ll" -o "$SAIDA
 clang --target=wasm32-unknown-unknown -nostdlib -fno-builtin -O1 -c "$HERE/runtime/runtime.c" -o "$SAIDA/runtime.o"
 clang --target=wasm32-unknown-unknown -nostdlib -fno-builtin -O1 -c "$HERE/runtime/stubs.c" -o "$SAIDA/stubs.o"
 # --max-memory: teto de 128 MB por execucao (o alocador falha limpo ao chegar nele)
-wasm-ld --no-entry --export=ofs_run --export=ofs_alloc --export=ofs_erro --export=ofs_modo \
+wasm-ld --no-entry --export=ofs_run --export=ofs_alloc --export=ofs_erro --export=ofs_modo --export=ofs_vfs_put \
   --export-memory --allow-undefined --max-memory=134217728 \
   -o "$DESTINO" "$SAIDA/interp.o" "$SAIDA/runtime.o" "$SAIDA/stubs.o" 2>"$SAIDA/link.log"
 node "$RAIZ/wasm/testes/checar-imports.mjs" "$DESTINO"

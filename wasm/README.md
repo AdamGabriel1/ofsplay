@@ -45,8 +45,17 @@ que reprova o módulo se tiver import ou export fora do contrato.
 - Interpreta; não gera binário.
 - Sem sistema operacional: `fork`, `system`, `dlopen`, arquivos e processos
   respondem `nao suportado no playground: <nome>`.
-- Rejeitados antes de rodar, com linha: `quartz` (assembly inline), `extern vein`
-  (FFI) e `attach` (magma e arquivos). `refract` e `fossil` são recusados por `ofs_modo`.
+- Rejeitados antes de rodar, com linha: `quartz` (assembly inline). `refract` e
+  `fossil` são recusados por `ofs_modo`.
+- `extern vein`: funciona só para as externs implementadas no despachante
+  (`wasm_call_extern` em `ofscc/interpreter.ofs`): `ofs_pow`, `ofs_sqrt`,
+  `ofs_str_*`, `ofs_alloc`/`ofs_free`, `strlen`, `getenv`, `puts`,
+  `ofs_echo_color`, `echo_obsidian_nn`, `ofs_read_line` (sempre fim de entrada),
+  `ofs_input_eof`, `xen_open` (responde "não existe"), `opendir` (nulo). Qualquer
+  outra extern falha na chamada com `extern '<nome>' nao suportado no playground`.
+- `attach`: resolve pela biblioteca embutida (`public/interp/biblioteca.json`),
+  com a mesma ordem de busca do nativo. Um arquivo fora dela falha na expansão
+  com a mesma mensagem de erro de attach do nativo.
 - Memória: teto de 128 MB por execução (`--max-memory`). Ao chegar nele, o
   alocador encerra com a mensagem "memoria esgotada (limite do playground)".
 - Saída: 64 KB somados (stdout + stderr). Tempo: 5 s, aplicado pelo runner (`public/runner.js`).

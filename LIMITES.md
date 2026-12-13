@@ -63,4 +63,5 @@ confiança no próprio pipeline.
 Sem servidor local, o Executar roda o interpretador WASM no navegador (ver
 `wasm/README.md`). Limites: 5 s, 64 KB de saída, 128 MB de memória. O sandbox
 é o próprio navegador: o programa não acessa arquivos nem rede. Não há
-`fork`, `system`, `dlopen`, `quartz` nem `extern vein` nesse modo.
+`fork`, `system`, `dlopen` nem `quartz`; `extern vein` só para as externs
+implementadas no playground (lista em `wasm/README.md`).

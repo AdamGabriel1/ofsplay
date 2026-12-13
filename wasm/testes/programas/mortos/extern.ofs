@@ -1,6 +1,5 @@
-// Declaracao extern: exige FFI, nao existe no WASM (linha 2)
-extern vein ofs_pow(base: crystal, exp: crystal) -> crystal
-
+// Extern sem implementacao no playground: falha ao chamar, sem imprimir nada
+extern vein ofs_pow_nao_existe(base: crystal) -> crystal
 core main() {
-    echo(ofs_pow(2.0, 3.0));
+    echo(ofs_pow_nao_existe(2.0));
 }

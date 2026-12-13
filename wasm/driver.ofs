@@ -30,7 +30,11 @@ extern vein clock() -> stone
 extern vein memcpy(dst: *stone, src: *stone, count: stone) -> *stone
 
 vein ofs_run(texto: obsidian) -> stone {
-    forge tokens: Array<Token> = lexer.lex(texto);
+    // como o ofscc: expande attach {x}/attach {F:x} (lendo o sistema virtual) e
+    // consome as linhas de cabecalho (claim/stratum/caprock) antes do lexer
+    forge fonte: obsidian = expand_attaches("/main.ofs", texto);
+    if (attach_error_count() > 0) { reporter_flush(); return -1; }
+    forge tokens: Array<Token> = lexer.lex(fonte);
     forge root_id = parser.parse(tokens);
     if (parser.error_count() > 0) { return -1; }
     mono.process(root_id);

@@ -22,6 +22,7 @@ const EXPORTS_OK = {
   ofs_alloc: 'i64->i32',
   ofs_erro: '->i32',
   ofs_modo: 'i32,i64->',
+  ofs_vfs_put: 'i32,i32,i64->',
 };
 
 function lerBinario(b) {

@@ -26,7 +26,11 @@ Conteúdo de terceiros incluído neste repositório:
    incluída sob Apache-2.0) — a mesma lista usada pelo realce da IDE
    Lapida. Nenhum arquivo da documentação foi copiado.
 
-3. Nenhum código da biblioteca padrão (stdlib) do OFS foi copiado.
+3. public/interp/biblioteca.json — arquivos da biblioteca padrão (stdlib)
+   do OFS usados pelos exemplos (attach {io}, {magma}, {webserver} etc.),
+   copiados sem alteração da pasta stdlib/ do upstream v3.0.13, sob
+   Apache License 2.0. Gerados por wasm/gerar-biblioteca.mjs; o navegador
+   os lê pela VFS do interpretador WASM.
 
 4. pasta wasm/ — wasm/ofscc/*.ofs (interpreter.ofs, reporter.ofs,
    helpers_wasm.ofs, interp_stubs.ofs) e wasm/driver.ofs são MODIFICAÇÕES

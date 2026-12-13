@@ -4,6 +4,7 @@
    shortcut: sem a dica o llc gera codigo um pouco menos otimizado; upgrade: corrigir o ofscc.
 2. Corrige o tamanho declarado das constantes de string para o numero real de bytes UTF-8.
    shortcut: o ofscc declara tamanho errado em alguns literais; upgrade: corrigir a emissao no llvmgen.
+4. Alinha as declaracoes de fclose/fseek com as chamadas (i32).
 3. Chama __ofs_init_globals no inicio de ofs_run (o driver nao passa pelo main gerado).
    shortcut: init a cada chamada; como cada execucao usa instancia nova, nao ha efeito colateral.
 """
@@ -36,6 +37,10 @@ s = '\n'.join(linhas)
 marca = 'define i64 @ofs_run(ptr %texto) {\nentry:\n'
 assert s.count(marca) == 1, 'ofs_run nao encontrado'
 s = s.replace(marca, marca + '  call void @__ofs_init_globals()\n', 1)
+# o IR declara fclose/fseek com retorno i64 mas chama como i32 (prototipo C int):
+# alinha a declaracao com a chamada; senao o llc gera um bitcast invalido (trap)
+s = s.replace('declare i64 @fclose(ptr)', 'declare i32 @fclose(ptr)')
+s = s.replace('declare i64 @fseek(ptr, i64, i64)', 'declare i32 @fseek(ptr, i64, i64)')
 # o export ofs_run passa a ser o wrapper em C (stubs.c); a versao do IR vira ofs_run_ir
 s = s.replace('define i64 @ofs_run(ptr %texto)', 'define i64 @ofs_run_ir(ptr %texto)', 1)
 open(saida, 'w', encoding='utf-8', errors='surrogateescape').write(s)
