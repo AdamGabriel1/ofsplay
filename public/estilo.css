@@ -135,6 +135,9 @@ a:hover { color: var(--accent-hover); }
 
 .topo a { font-size: .88rem; }
 
+/* nav: links em linha que quebram no celular, com espaço entre eles */
+.topo nav { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
+
 /* ------------------------------------------------------------- grade */
 
 .grade {
