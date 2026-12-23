@@ -50,7 +50,20 @@ padding:1rem;overflow:auto;font:.9rem/1.5 var(--mono);tab-size:4;color:var(--ink
     <span class="r-reservada">echo</span>(localmath.dobro(<span class="r-numero">21</span>));
     <span class="r-reservada">echo</span>(localmath.triplo(<span class="r-numero">14</span>));
 }</code></pre>
-  <h2>Arquivos de apoio</h2><ul><li><a href="attach_local_lib.html">attach_local_lib.ofs</a> (arquivo anexado por este exemplo)</li></ul>
+  <h2>Arquivos de apoio</h2><h3>attach_local_lib.ofs</h3><pre><code><span class="r-reservada">namespace</span> localmath {
+    <span class="r-reservada">vein</span> dobro(x: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">stone</span> {
+        <span class="r-reservada">return</span> x * <span class="r-numero">2</span>;
+    }
+
+    <span class="r-reservada">vein</span> triplo(x: <span class="r-reservada">stone</span>) -&gt; <span class="r-reservada">stone</span> {
+        <span class="r-reservada">return</span> x * <span class="r-numero">3</span>;
+    }
+}
+
+<span class="r-reservada">vein</span> local_banner() -&gt; <span class="r-reservada">obsidian</span> {
+    <span class="r-reservada">return</span> <span class="r-string">&quot;biblioteca local via attach F&quot;</span>;
+}
+</code></pre>
 </main>
 <footer class="corpo rodape">
   <p>Página estática do Ofsplay: mostra o código sem precisar de servidor.

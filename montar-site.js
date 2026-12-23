@@ -43,6 +43,12 @@ function montar() {
   copiarPasta(path.join(RAIZ, "exemplos-html"), path.join(SAIDA, "exemplos-html"));
   copiarPasta(path.join(RAIZ, "exemplos-html"), path.join(SAIDA, "public", "exemplos-html"));
 
+  const copia = path.join(SAIDA, "public", "exemplos-html");
+  for (const nome of fs.readdirSync(copia)) {
+    const arquivo = path.join(copia, nome);
+    fs.writeFileSync(arquivo, fs.readFileSync(arquivo, "utf8").replaceAll('href="../public/index.html', 'href="../index.html'));
+  }
+
   fs.writeFileSync(
     path.join(SAIDA, "index.html"),
     '<!doctype html><html lang="pt-BR"><meta charset="utf-8">' +

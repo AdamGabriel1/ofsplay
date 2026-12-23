@@ -98,7 +98,7 @@ padding:1rem;overflow:auto;font:.9rem/1.5 var(--mono);tab-size:4;color:var(--ink
 
 function paginaExemplo(ex, apoio) {
   const listaApoio = apoio
-    .map((a) => `<li><a href="${a.id}.html">${REALCE.escapar(a.nome)}</a> (arquivo anexado por este exemplo)</li>`)
+    .map((a) => `<h3>${REALCE.escapar(a.nome)}</h3><pre><code>${REALCE.realcarHtml(a.codigo)}</code></pre>`)
     .join("");
   return `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -123,7 +123,7 @@ function paginaExemplo(ex, apoio) {
 <main class="corpo">
   <h2 class="visually-hidden" style="position:absolute;left:-9999px">Código</h2>
   <pre><code>${REALCE.realcarHtml(ex.codigo)}</code></pre>
-  ${apoio.length ? `<h2>Arquivos de apoio</h2><ul>${listaApoio}</ul>` : ""}
+  ${apoio.length ? `<h2>Arquivos de apoio</h2>${listaApoio}` : ""}
 </main>
 <footer class="corpo rodape">
   <p>Página estática do Ofsplay: mostra o código sem precisar de servidor.

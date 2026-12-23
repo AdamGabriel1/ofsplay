@@ -404,3 +404,14 @@ button:active { transform: translateY(1px); }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
 }
+
+/* layout: cabeçalho em linha e painéis de editor e saída com a mesma altura */
+.topo-conteudo, .grade, .rodape { max-width: 1320px; }
+.topo-conteudo { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; }
+.topo-conteudo nav { margin-left: auto; }
+.topo nav a { border: 1px solid var(--line); border-radius: 999px; padding: .35rem .9rem; text-decoration: none; }
+.topo nav a:hover { border-color: var(--accent); }
+.grade { align-items: stretch; }
+.painel { display: flex; flex-direction: column; border-radius: 18px; }
+.editor-wrap { flex: 1; min-height: 30rem; }
+.saida { flex: 1; }
