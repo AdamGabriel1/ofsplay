@@ -14,8 +14,8 @@
  * A pasta de exemplos aparece duas vezes porque o playground e as páginas
  * apontam para lugares diferentes; cópia é mais simples que reescrever links.
  *
- * Sem dependências. Não executa código do OFS: no Pages o botão Executar
- * fica desativado (ver public/editor.js).
+ * Sem dependências. No Pages, o Executar roda o interpretador WASM
+ * (ver public/editor.js).
  */
 "use strict";
 
@@ -46,7 +46,7 @@ function montar() {
   const copia = path.join(SAIDA, "public", "exemplos-html");
   for (const nome of fs.readdirSync(copia)) {
     const arquivo = path.join(copia, nome);
-    fs.writeFileSync(arquivo, fs.readFileSync(arquivo, "utf8").replaceAll('href="../public/index.html', 'href="../index.html'));
+    fs.writeFileSync(arquivo, fs.readFileSync(arquivo, "utf8").replaceAll('href="../public/index.html', 'href="../index.html').replaceAll("url(../public/", "url(../"));
   }
 
   fs.writeFileSync(

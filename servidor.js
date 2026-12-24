@@ -190,6 +190,7 @@ function executarCodigo(codigo, ofs, cb) {
 const TIPOS = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
+  ".woff2": "font/woff2",
   ".js": "text/javascript; charset=utf-8",
   ".ofs": "text/plain; charset=utf-8",
   ".png": "image/png",

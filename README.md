@@ -1,10 +1,10 @@
 # Ofsplay
 
 **Ofsplay** é o playground da linguagem **OFS** (Obsidian Fault Script):
-você escreve código no navegador, aperta *Executar* e vê a saída. O
-código viaja para um backend pequeno na sua máquina, que roda o
-compilador `ofs` num diretório temporário com limite de tempo e de
-saída.
+você escreve código, aperta *Executar* e vê a saída, sem instalar nada.
+O interpretador roda no próprio navegador, em WebAssembly.
+
+**No ar:** https://adamgabriel1.github.io/ofsplay/
 
 O nome do produto é **Ofsplay**; "OFS" é apenas o nome da linguagem
 (ver `NOTICE`).
@@ -14,6 +14,12 @@ O nome do produto é **Ofsplay**; "OFS" é apenas o nome da linguagem
 * Editor com realce de sintaxe (mesma lista de palavras reservadas da
   referência da linguagem, usada também pela IDE Lapida) e numeração
   de linhas;
+* **10 aulas em camadas**, do primeiro `echo` aos ponteiros. Cada uma traz
+  um programa para consertar e confere a saída e o código. Ficam em
+  `public/aulas.js`; os testes rodam a solução de todas no interpretador real;
+* Erros do compilador marcados na linha, com atalho até o ponto exato;
+* Código guardado no navegador e **link que leva o programa dentro**
+  (depois do `#`, então não passa por servidor);
 * 27 exemplos prontos (programas de console do acervo de exemplos do
   projeto upstream, sob Apache-2.0 — ver `NOTICE`);
 * **Modo somente-HTML**: cada exemplo também tem uma página estática
@@ -79,9 +85,9 @@ O botão *Executar* escolhe o caminho sozinho:
 
 * por padrão (Pages, servidor sem `--nativo`, ou HTML aberto por
   hospedagem estática), usa o interpretador WASM e mostra
-  `navegador (WASM)` no estado;
+  `no seu navegador` no estado;
 * com `node servidor.js --nativo` rodando, usa o compilador `ofs` nativo
-  e mostra `nativo (servidor local)`.
+  e mostra `no servidor local, modo nativo`.
 
 Diferenças do modo WASM: ele interpreta (não gera binário) e não tem as
 funções que dependem de sistema operacional (`fork`, `system`, `dlopen`,
@@ -145,10 +151,12 @@ wasm/                  interpretador OFS em WebAssembly: fontes, build e testes
 .github/workflows/     publicação no GitHub Pages
 public/
   index.html           o playground
-  editor.js            realce ao vivo, numeração, Executar
+  editor.js            realce ao vivo, numeração, Executar, aulas e link
+  aulas.js             as 10 aulas
+  fontes/              Chivo e Chivo Mono (OFL)
   realce.js            regras de realce (navegador e Node)
   dados-exemplos.js    (gerado) exemplos do menu
-  estilo.css           tema claro e escuro, baseado no design system do ofs-libs, com contraste AA
+  estilo.css           o corte de terreno e a oficina, com contraste AA
 exemplos/              27 programas .ofs de console + 1 biblioteca anexada
 exemplos-html/         (gerado) uma página estática por exemplo + índice
 tests/mock-ofs.js      mock do compilador para os testes
@@ -160,6 +168,7 @@ tests/mock-ofs.js      mock do compilador para os testes
   estão comentadas em `public/estilo.css`);
 * Tudo operável por teclado: editor, menu de exemplos, Executar
   (`Ctrl+Enter`), foco sempre visível;
+* Esc solta a tecla Tab, para ninguém ficar preso no editor;
 * Rótulos em todos os controles (`aria-label`, `aria-keyshortcuts`,
   `aria-live` na área de saída);
 * Layout responsivo: uma coluna em telas estreitas, alvos de toque de
@@ -177,7 +186,7 @@ O interpretador OFS em WebAssembly, o runtime e os testes de paridade com o comp
 Testes (rodar na raiz deste repositório):
 
 ```
-node --test wasm/testes/              # paridade wasm x ofs nativo (49 testes)
+node --test wasm/testes/              # paridade wasm x ofs nativo
 node --test wasm/cliente/teste/   # worker com o mock de interpretador
 ```
 

@@ -5,28 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exemplos de OFS (modo somente-HTML) — Ofsplay</title>
 <style>
-:root{color-scheme:light;--page:#fff;--surface:#fff;--surface-muted:#f7f4fb;--ink:#21172b;
---muted:#5f566d;--line:#e7e0ee;--accent:#7c3aed;--accent-hover:#6d28d9;--focus:#6d28d9;
---syn-reservada:#7e2fd0;--syn-tipo:#6a4bd0;--syn-string:#8a4b0f;--syn-numero:#a31bb0;
---syn-comentario:#5f566d;--syn-anexo:#0f6a7a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
---font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--page:#111;
---surface:#1a1a1a;--surface-muted:#242424;--ink:#f5f5f5;--muted:#b3b3b3;--line:#383838;
---accent:#c084fc;--accent-hover:#d8b4fe;--focus:#d8b4fe;--syn-reservada:#c084fc;--syn-tipo:#a78bfa;
---syn-string:#f5b56a;--syn-numero:#f0abfc;--syn-comentario:#a3a3a3;--syn-anexo:#67e8f9}}
-*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:var(--font);line-height:1.55}
-a{color:var(--accent)}
-.topo{background:var(--surface);border-bottom:1px solid var(--line)}
-.topo-conteudo,.corpo{max-width:980px;margin:0 auto;padding:1rem 1.25rem}
-h1{margin:0;font-size:1.4rem;font-weight:800;letter-spacing:-.02em}.desc{color:var(--muted);margin:.3rem 0 0}
-nav{margin-top:.6rem;font-size:.92rem}
-pre{margin:0;background:var(--surface-muted);border:1px solid var(--line);border-radius:10px;
-padding:1rem;overflow:auto;font:.9rem/1.5 var(--mono);tab-size:4;color:var(--ink)}
-.r-reservada{color:var(--syn-reservada);font-weight:650}.r-tipo{color:var(--syn-tipo)}
-.r-string{color:var(--syn-string)}.r-numero{color:var(--syn-numero)}
-.r-comentario{color:var(--syn-comentario);font-style:italic}.r-anexo{color:var(--syn-anexo)}
-.rodape{color:var(--muted);font-size:.85rem}
-:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+@font-face{font-family:Chivo;src:url(../public/fontes/chivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Chivo Mono";src:url(../public/fontes/chivo-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#f1f3ee;color:#1d1629;font:400 1.0625rem/1.55 Chivo,system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.2em}
+.topo{background:#cfe3ea;border-bottom:14px solid #ff5a1f}
+.topo-conteudo,.corpo{max-width:980px;margin:0 auto;padding:1.4rem 1.25rem}
+h1{margin:0;font-size:clamp(2.2rem,6vw,3.8rem);line-height:.95;font-weight:900;letter-spacing:-.05em}.desc{margin:.5rem 0 0}
+nav{margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;font-weight:700}
+pre{margin:0;background:#171126;color:#ece8f6;padding:1.4rem;overflow:auto;font:400 .98rem/1.6 "Chivo Mono",ui-monospace,monospace;tab-size:4}
+li{margin:.35rem 0}
+.r-reservada{color:#ff9d5c;font-weight:700}.r-tipo{color:#6fe0c4}.r-string{color:#e8d36a}.r-numero{color:#f7a8d8}
+.r-comentario{color:#a79fbd}.r-anexo{color:#8fc6ff}
+.rodape{color:#544b63;font-size:.92rem}
+:focus-visible{outline:3px solid #1d1629;outline-offset:3px}
 </style>
 </head>
 <body>
