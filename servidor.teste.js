@@ -325,7 +325,7 @@ const PADROES_VEDADOS = [
 ];
 
 const PASTAS_PARA_VARRER = [
-  ["public", ["index.html", "estilo.css", "editor.js", "realce.js", "dados-exemplos.js", "aulas.js"]],
+  ["public", ["index.html", "estilo.css", "editor.js", "realce.js", "dados-exemplos.js", "aulas.js", "tema.js"]],
 ];
 
 test("páginas: nenhum arquivo público tem caminho local ou e-mail", () => {

@@ -74,18 +74,24 @@ function nomeBonito(id) {
 const CSS = `
 @font-face{font-family:Chivo;src:url(../public/fontes/chivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Chivo Mono";src:url(../public/fontes/chivo-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
-*{box-sizing:border-box}body{margin:0;background:#f1f3ee;color:#1d1629;font:400 1.0625rem/1.55 Chivo,system-ui,sans-serif}
+:root{color-scheme:light dark;--giz:light-dark(#f1f3ee,#14101f);--tinta:light-dark(#1d1629,#ece8f6);--muda:light-dark(#544b63,#b0a8c4);--ceu:light-dark(#cfe3ea,#231c38);--painel:light-dark(#fff,#221c33);--obsidiana:light-dark(#171126,#0a0711)}
+:root[data-tema=claro]{color-scheme:light}:root[data-tema=escuro]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--giz);color:var(--tinta);font:400 1.0625rem/1.55 Chivo,system-ui,sans-serif}
 a{color:inherit;text-underline-offset:.2em}
-.topo{background:#cfe3ea;border-bottom:14px solid #ff5a1f}
+.topo{background:var(--ceu);border-bottom:14px solid #ff5a1f}
 .topo-conteudo,.corpo{max-width:980px;margin:0 auto;padding:1.4rem 1.25rem}
+.tema{float:right;min-height:44px;padding:0 1rem;border:2px solid currentColor;border-radius:99px;background:none;color:var(--tinta);font:700 .85rem Chivo,sans-serif;cursor:pointer}
+.tema[aria-pressed=true]{background:var(--tinta);color:var(--giz)}
 h1{margin:0;font-size:clamp(2.2rem,6vw,3.8rem);line-height:.95;font-weight:900;letter-spacing:-.05em}.desc{margin:.5rem 0 0}
 nav{margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;font-weight:700}
-pre{margin:0;background:#171126;color:#ece8f6;padding:1.4rem;overflow:auto;font:400 .98rem/1.6 "Chivo Mono",ui-monospace,monospace;tab-size:4}
-li{margin:.35rem 0}
+pre{margin:0;background:var(--obsidiana);color:#ece8f6;padding:1.4rem;border-radius:12px;overflow:auto;font:400 .98rem/1.6 "Chivo Mono",ui-monospace,monospace;tab-size:4}
+.cartoes{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.8rem}
+.cartoes a{display:block;height:100%;padding:1rem 1.1rem;background:var(--painel);border-radius:12px;border-bottom:5px solid #ff5a1f;text-decoration:none}
+.cartoes a:hover{border-bottom-color:var(--tinta)}.cartoes strong{display:block;font-size:1.15rem}.cartoes span{color:var(--muda);font-size:.95rem}
 .r-reservada{color:#ff9d5c;font-weight:700}.r-tipo{color:#6fe0c4}.r-string{color:#e8d36a}.r-numero{color:#f7a8d8}
 .r-comentario{color:#a79fbd}.r-anexo{color:#8fc6ff}
-.rodape{color:#544b63;font-size:.92rem}
-:focus-visible{outline:3px solid #1d1629;outline-offset:3px}
+.rodape{color:var(--muda);font-size:.92rem}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
 `;
 
 function paginaExemplo(ex, apoio) {
@@ -99,6 +105,7 @@ function paginaExemplo(ex, apoio) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${REALCE.escapar(ex.nome)} — exemplo de OFS (Ofsplay)</title>
 <style>${CSS}</style>
+<script src="../public/tema.js"></script>
 </head>
 <body>
 <header class="topo">
@@ -130,7 +137,7 @@ function paginaIndice(exemplos) {
   const itens = exemplos
     .map(
       (ex) =>
-        `<li><a href="${ex.id}.html">${REALCE.escapar(ex.nome)}</a> — ${REALCE.escapar(ex.descricao)}</li>`
+        `<li><a href="${ex.id}.html"><strong>${REALCE.escapar(ex.nome)}</strong><span>${REALCE.escapar(ex.descricao)}</span></a></li>`
     )
     .join("\n");
   return `<!DOCTYPE html>
@@ -140,6 +147,7 @@ function paginaIndice(exemplos) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exemplos de OFS (modo somente-HTML) — Ofsplay</title>
 <style>${CSS}</style>
+<script src="../public/tema.js"></script>
 </head>
 <body>
 <header class="topo">
@@ -151,7 +159,7 @@ function paginaIndice(exemplos) {
   </div>
 </header>
 <main class="corpo">
-  <ul>
+  <ul class="cartoes">
 ${itens}
   </ul>
 </main>

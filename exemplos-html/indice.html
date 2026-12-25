@@ -7,19 +7,26 @@
 <style>
 @font-face{font-family:Chivo;src:url(../public/fontes/chivo.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Chivo Mono";src:url(../public/fontes/chivo-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
-*{box-sizing:border-box}body{margin:0;background:#f1f3ee;color:#1d1629;font:400 1.0625rem/1.55 Chivo,system-ui,sans-serif}
+:root{color-scheme:light dark;--giz:light-dark(#f1f3ee,#14101f);--tinta:light-dark(#1d1629,#ece8f6);--muda:light-dark(#544b63,#b0a8c4);--ceu:light-dark(#cfe3ea,#231c38);--painel:light-dark(#fff,#221c33);--obsidiana:light-dark(#171126,#0a0711)}
+:root[data-tema=claro]{color-scheme:light}:root[data-tema=escuro]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--giz);color:var(--tinta);font:400 1.0625rem/1.55 Chivo,system-ui,sans-serif}
 a{color:inherit;text-underline-offset:.2em}
-.topo{background:#cfe3ea;border-bottom:14px solid #ff5a1f}
+.topo{background:var(--ceu);border-bottom:14px solid #ff5a1f}
 .topo-conteudo,.corpo{max-width:980px;margin:0 auto;padding:1.4rem 1.25rem}
+.tema{float:right;min-height:44px;padding:0 1rem;border:2px solid currentColor;border-radius:99px;background:none;color:var(--tinta);font:700 .85rem Chivo,sans-serif;cursor:pointer}
+.tema[aria-pressed=true]{background:var(--tinta);color:var(--giz)}
 h1{margin:0;font-size:clamp(2.2rem,6vw,3.8rem);line-height:.95;font-weight:900;letter-spacing:-.05em}.desc{margin:.5rem 0 0}
 nav{margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;font-weight:700}
-pre{margin:0;background:#171126;color:#ece8f6;padding:1.4rem;overflow:auto;font:400 .98rem/1.6 "Chivo Mono",ui-monospace,monospace;tab-size:4}
-li{margin:.35rem 0}
+pre{margin:0;background:var(--obsidiana);color:#ece8f6;padding:1.4rem;border-radius:12px;overflow:auto;font:400 .98rem/1.6 "Chivo Mono",ui-monospace,monospace;tab-size:4}
+.cartoes{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.8rem}
+.cartoes a{display:block;height:100%;padding:1rem 1.1rem;background:var(--painel);border-radius:12px;border-bottom:5px solid #ff5a1f;text-decoration:none}
+.cartoes a:hover{border-bottom-color:var(--tinta)}.cartoes strong{display:block;font-size:1.15rem}.cartoes span{color:var(--muda);font-size:.95rem}
 .r-reservada{color:#ff9d5c;font-weight:700}.r-tipo{color:#6fe0c4}.r-string{color:#e8d36a}.r-numero{color:#f7a8d8}
 .r-comentario{color:#a79fbd}.r-anexo{color:#8fc6ff}
-.rodape{color:#544b63;font-size:.92rem}
-:focus-visible{outline:3px solid #1d1629;outline-offset:3px}
+.rodape{color:var(--muda);font-size:.92rem}
+:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
 </style>
+<script src="../public/tema.js"></script>
 </head>
 <body>
 <header class="topo">
@@ -31,34 +38,34 @@ li{margin:.35rem 0}
   </div>
 </header>
 <main class="corpo">
-  <ul>
-<li><a href="attach_file_demo.html">Attach File demo</a> — anexa uma biblioteca local com #attach</li>
-<li><a href="baremetal_minimal.html">Baremetal Minimal</a> — programa mínimo para o perfil bare-metal</li>
-<li><a href="bedrock_gateway.html">Bedrock Gateway</a> — monta pacotes de rede no estilo Bedrock</li>
-<li><a href="calculator.html">Calculator</a> — funções de calculadora com tipos anotados</li>
-<li><a href="collections.html">Collections</a> — listas e iteração com cycle … in</li>
-<li><a href="extern_func.html">Extern Func</a> — declarações de funções externas do runtime</li>
-<li><a href="factorial.html">Factorial</a> — fatorial recursivo com vein</li>
-<li><a href="fizzbuzz.html">Fizzbuzz</a> — o clássico FizzBuzz de 1 a 20</li>
-<li><a href="hello.html">Hello</a> — o primeiro programa de todo mundo</li>
-<li><a href="hybrid_fault_console.html">Hybrid Fault Console</a> — captura de erros com rift e bedrock</li>
-<li><a href="magma_cast_demo.html">Magma Cast demo</a> — carrega um mod em OFS durante a execução</li>
-<li><a href="math_ops.html">Math Ops</a> — potência, raiz e teste de primalidade</li>
-<li><a href="monolith_advanced.html">Monolith Advanced</a> — estrutura avançada com métodos (monolith)</li>
-<li><a href="packages_demo.html">Packages demo</a> — usa pacotes instalados (cores no terminal)</li>
-<li><a href="pointers.html">Pointers</a> — ponteiros com fracture e shard</li>
-<li><a href="recursion.html">Recursion</a> — Fibonacci recursivo</li>
-<li><a href="refract_demo.html">Refract demo</a> — base para edição ao vivo (Fault Refract)</li>
-<li><a href="saudacao.html">Saudacao</a> — lê texto digitado com etch</li>
-<li><a href="showcase.html">Showcase</a> — tour geral pela linguagem</li>
-<li><a href="small_ints.html">Small Ints</a> — inteiros de largura fixa (u8, i16…)</li>
-<li><a href="string_ops.html">String Ops</a> — operações com strings</li>
-<li><a href="structs.html">Structs</a> — estruturas de dados com monolith</li>
-<li><a href="test_webserver_simple.html">Test Webserver Simple</a> — servidor web mínimo</li>
-<li><a href="type_cast.html">Type Cast</a> — conversões de tipo</li>
-<li><a href="variables.html">Variables</a> — variáveis e tipos básicos</li>
-<li><a href="webserver_demo.html">Webserver demo</a> — servidor web com rotas</li>
-<li><a href="while_loop.html">While Loop</a> — laço while clássico</li>
+  <ul class="cartoes">
+<li><a href="attach_file_demo.html"><strong>Attach File demo</strong><span>anexa uma biblioteca local com #attach</span></a></li>
+<li><a href="baremetal_minimal.html"><strong>Baremetal Minimal</strong><span>programa mínimo para o perfil bare-metal</span></a></li>
+<li><a href="bedrock_gateway.html"><strong>Bedrock Gateway</strong><span>monta pacotes de rede no estilo Bedrock</span></a></li>
+<li><a href="calculator.html"><strong>Calculator</strong><span>funções de calculadora com tipos anotados</span></a></li>
+<li><a href="collections.html"><strong>Collections</strong><span>listas e iteração com cycle … in</span></a></li>
+<li><a href="extern_func.html"><strong>Extern Func</strong><span>declarações de funções externas do runtime</span></a></li>
+<li><a href="factorial.html"><strong>Factorial</strong><span>fatorial recursivo com vein</span></a></li>
+<li><a href="fizzbuzz.html"><strong>Fizzbuzz</strong><span>o clássico FizzBuzz de 1 a 20</span></a></li>
+<li><a href="hello.html"><strong>Hello</strong><span>o primeiro programa de todo mundo</span></a></li>
+<li><a href="hybrid_fault_console.html"><strong>Hybrid Fault Console</strong><span>captura de erros com rift e bedrock</span></a></li>
+<li><a href="magma_cast_demo.html"><strong>Magma Cast demo</strong><span>carrega um mod em OFS durante a execução</span></a></li>
+<li><a href="math_ops.html"><strong>Math Ops</strong><span>potência, raiz e teste de primalidade</span></a></li>
+<li><a href="monolith_advanced.html"><strong>Monolith Advanced</strong><span>estrutura avançada com métodos (monolith)</span></a></li>
+<li><a href="packages_demo.html"><strong>Packages demo</strong><span>usa pacotes instalados (cores no terminal)</span></a></li>
+<li><a href="pointers.html"><strong>Pointers</strong><span>ponteiros com fracture e shard</span></a></li>
+<li><a href="recursion.html"><strong>Recursion</strong><span>Fibonacci recursivo</span></a></li>
+<li><a href="refract_demo.html"><strong>Refract demo</strong><span>base para edição ao vivo (Fault Refract)</span></a></li>
+<li><a href="saudacao.html"><strong>Saudacao</strong><span>lê texto digitado com etch</span></a></li>
+<li><a href="showcase.html"><strong>Showcase</strong><span>tour geral pela linguagem</span></a></li>
+<li><a href="small_ints.html"><strong>Small Ints</strong><span>inteiros de largura fixa (u8, i16…)</span></a></li>
+<li><a href="string_ops.html"><strong>String Ops</strong><span>operações com strings</span></a></li>
+<li><a href="structs.html"><strong>Structs</strong><span>estruturas de dados com monolith</span></a></li>
+<li><a href="test_webserver_simple.html"><strong>Test Webserver Simple</strong><span>servidor web mínimo</span></a></li>
+<li><a href="type_cast.html"><strong>Type Cast</strong><span>conversões de tipo</span></a></li>
+<li><a href="variables.html"><strong>Variables</strong><span>variáveis e tipos básicos</span></a></li>
+<li><a href="webserver_demo.html"><strong>Webserver demo</strong><span>servidor web com rotas</span></a></li>
+<li><a href="while_loop.html"><strong>While Loop</strong><span>laço while clássico</span></a></li>
   </ul>
 </main>
 <footer class="corpo rodape">

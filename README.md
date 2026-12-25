@@ -27,6 +27,7 @@ O nome do produto é **Ofsplay**; "OFS" é apenas o nome da linguagem
   (`file://`), sem servidor;
 * Botão *Executar* que roda o código no navegador (WASM), o padrão; o
   compilador nativo `ofs` só entra com `node servidor.js --nativo`;
+* Modo escuro (segue o sistema, com botão para trocar; `public/tema.js`);
 * Acessível por teclado, contraste WCAG 2.1 AA e layout que funciona em
   celular.
 
